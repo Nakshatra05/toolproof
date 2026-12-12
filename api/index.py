@@ -18,6 +18,7 @@ from pydantic import ValidationError
 
 from engine.core import MODELS, Case, RunError, run
 from engine.gateway import VERCEL_URL
+from engine.suites import generate
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 lock = Lock()
@@ -116,8 +117,7 @@ def health():
     return {"service": "toolproof", "models": available()}
 
 
-@app.post("/api/run")
-async def evaluate(request: Request):
+async def payload(request: Request):
     if request.headers.get("content-type", "").split(";")[0] != "application/json":
         raise HTTPException(415, "Send a JSON case")
     raw = bytearray()
@@ -126,7 +126,27 @@ async def evaluate(request: Request):
         if len(raw) > 20000:
             raise HTTPException(413, "Keep the case under 20 KB")
     try:
-        data = json.loads(raw)
+        return json.loads(raw)
+    except (ValueError, RecursionError):
+        raise HTTPException(400, "Malformed JSON")
+
+
+@app.post("/api/generate")
+async def build(request: Request):
+    data = await payload(request)
+    try:
+        return generate(data)
+    except ValidationError as exc:
+        error = exc.errors(include_input=False)[0]
+        raise HTTPException(422, " ".join(map(str, error["loc"])) + " " + error["msg"])
+    except (ValueError, RecursionError) as exc:
+        raise HTTPException(422, str(exc)[:180])
+
+
+@app.post("/api/run")
+async def evaluate(request: Request):
+    try:
+        data = await payload(request)
         model = data.pop("model", MODELS[0]) if isinstance(data, dict) else None
         case = Case.model_validate(data)
     except ValidationError as e:

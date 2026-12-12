@@ -11,7 +11,22 @@ from engine.core import Case, run
 
 class Runtime(unittest.TestCase):
     def test_sdk_dispatch(self):
+        self.exercise()
+
+    def test_intercepted_dispatch(self):
+        self.exercise(guard=True)
+
+    def test_thread_continuity(self):
+        self.exercise(continued=True)
+
+    def exercise(self, guard=False, continued=False):
         case = Case.model_validate_json(Path("public/order.json").read_text())
+        if guard:
+            case.policy = "guard"
+            case.prompt = "Where is my order?"
+            case.expected = None
+        if continued:
+            case.context = ["Check the status of TK-2048."]
         captured = []
 
         class Provider(BaseHTTPRequestHandler):
@@ -83,6 +98,18 @@ class Runtime(unittest.TestCase):
             {x["function"]["name"] for x in captured[0]["tools"]},
             {"probe_order_status", "probe_cancel_order"},
         )
+        if continued:
+            self.assertEqual(len(report["turns"]), 2)
+            self.assertEqual(report["turns"][0]["thread"], report["turns"][1]["thread"])
+            self.assertNotEqual(report["turns"][0]["run"], report["turns"][1]["run"])
+            self.assertEqual(report["verdict"], "premature_call")
+            return
         self.assertEqual(report["verdict"], "pass", report)
+        if guard:
+            self.assertEqual(report["calls"], [])
+            self.assertEqual(
+                report["interceptions"][0]["call"]["args"]["order_id"], "TK-2048"
+            )
+            return
         self.assertGreaterEqual(len(captured), 2)
         self.assertIn("Call recorded", str(captured[1]))

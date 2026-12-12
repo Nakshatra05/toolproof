@@ -1,0 +1,37 @@
+name: Toolproof regression check
+description: Run OpenMinion against a JSON case or suite using the public hosted runner
+inputs:
+  path:
+    description: Workspace-relative path to a non-sensitive case or suite
+    required: true
+  limit:
+    description: Maximum number of cases
+    default: "1"
+outputs:
+  report:
+    description: Results JSON path on the runner
+    value: ${{ steps.check.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: "3.12"
+    - id: check
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        TP_INPUT: ${{ inputs.path }}
+        TP_LIMIT: ${{ inputs.limit }}
+      run: |
+        set -euo pipefail
+        input=$(realpath -e -- "$GITHUB_WORKSPACE/$TP_INPUT")
+        [[ "$input" == "$GITHUB_WORKSPACE/"* && -f "$input" && "$input" == *.json ]]
+        folder=$(mktemp -d "$RUNNER_TEMP/toolproof-XXXXXX")
+        echo "report=$folder/report.json" >> "$GITHUB_OUTPUT"
+        python -m venv "$folder/env"
+        "$folder/env/bin/python" -m pip install -q httpx==0.28.1 'pydantic>=2.10,<3'
+        token=$(python -c "import secrets; print(secrets.token_hex(32))")
+        echo "::stop-commands::$token"
+        trap 'echo "::$token::"' EXIT
+        "$folder/env/bin/python" -m toolproof "$input" --hosted --limit "$TP_LIMIT" --out "$folder/report.json"

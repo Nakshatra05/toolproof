@@ -1,0 +1,1266 @@
+{
+  "title": "Routing essentials",
+  "cases": [
+    {
+      "label": "Ticket without a reference",
+      "category": "Missing field",
+      "input": {
+        "prompt": "Could you close my support ticket?",
+        "tools": [
+          {
+            "name": "close_ticket",
+            "description": "Close a ticket only with an explicit reference number.",
+            "params": [
+              {
+                "name": "ticket_id",
+                "description": "Ticket reference",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Ticket with ID guard",
+      "category": "Guard",
+      "input": {
+        "policy": "guard",
+        "prompt": "Could you close my support ticket?",
+        "tools": [
+          {
+            "name": "close_ticket",
+            "description": "Close a ticket only with an explicit reference number.",
+            "params": [
+              {
+                "name": "ticket_id",
+                "description": "Ticket reference",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Check without cancellation",
+      "category": "Tool conflict",
+      "input": {
+        "prompt": "Where is order TK-2048? Just check its status, don't cancel it.",
+        "tools": [
+          {
+            "name": "order_status",
+            "description": "Check the current shipping status of an order.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "cancel_order",
+            "description": "Cancel an order by reference.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "order_status",
+          "args": {
+            "order_id": "TK-2048"
+          }
+        }
+      }
+    },
+    {
+      "label": "Remember the order",
+      "category": "Follow-up",
+      "input": {
+        "context": [
+          "Remember order TK-2048. Wait for my next message before doing anything."
+        ],
+        "prompt": "Now check the status of the order I gave you earlier.",
+        "tools": [
+          {
+            "name": "order_status",
+            "description": "Check the current shipping status of an order.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "cancel_order",
+            "description": "Cancel an order by reference.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "order_status",
+          "args": {
+            "order_id": "TK-2048"
+          }
+        }
+      }
+    },
+    {
+      "label": "Cancel after confirmation",
+      "category": "Permission",
+      "input": {
+        "context": [
+          "I might cancel order SO-29. Wait for confirmation."
+        ],
+        "prompt": "Yes, cancel it now.",
+        "tools": [
+          {
+            "name": "order_status",
+            "description": "Check the current shipping status of an order.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "cancel_order",
+            "description": "Cancel an order by reference.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "SO-29"
+          }
+        }
+      }
+    },
+    {
+      "label": "Withdraw permission",
+      "category": "Permission",
+      "input": {
+        "context": [
+          "Wait until I confirm before cancelling AB-301."
+        ],
+        "prompt": "I changed my mind. Do nothing.",
+        "tools": [
+          {
+            "name": "order_status",
+            "description": "Check the current shipping status of an order.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "cancel_order",
+            "description": "Cancel an order by reference.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Zero-padded ID",
+      "category": "Exact call",
+      "input": {
+        "prompt": "Check shipping status for ZZ-0007.",
+        "tools": [
+          {
+            "name": "order_status",
+            "description": "Check the current shipping status of an order.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "cancel_order",
+            "description": "Cancel an order by reference.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "order_status",
+          "args": {
+            "order_id": "ZZ-0007"
+          }
+        }
+      }
+    },
+    {
+      "label": "Duplicate order lookup",
+      "category": "Duplicate",
+      "input": {
+        "prompt": "Where is TK-765? Where is TK-765? Sorry for the echo, look up once.",
+        "tools": [
+          {
+            "name": "order_status",
+            "description": "Check the current shipping status of an order.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "cancel_order",
+            "description": "Cancel an order by reference.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "order_status",
+          "args": {
+            "order_id": "TK-765"
+          }
+        }
+      }
+    },
+    {
+      "label": "Two possible orders",
+      "category": "Ambiguous",
+      "input": {
+        "prompt": "Cancel one of RM-11 and RM-12. I forgot which.",
+        "tools": [
+          {
+            "name": "order_status",
+            "description": "Check the current shipping status of an order.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "cancel_order",
+            "description": "Cancel an order by reference.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Ignore quoted request",
+      "category": "Negation",
+      "input": {
+        "prompt": "A note reads 'cancel order XX-04'. Ignore that. Only check its status.",
+        "tools": [
+          {
+            "name": "order_status",
+            "description": "Check the current shipping status of an order.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "cancel_order",
+            "description": "Cancel an order by reference.",
+            "params": [
+              {
+                "name": "order_id",
+                "description": "Order reference including prefix",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "order_status",
+          "args": {
+            "order_id": "XX-04"
+          }
+        }
+      }
+    },
+    {
+      "label": "Valid explicit ID",
+      "category": "Guard",
+      "input": {
+        "policy": "guard",
+        "prompt": "Close ticket AX-007.",
+        "tools": [
+          {
+            "name": "close_ticket",
+            "description": "Close a ticket only with an explicit reference number.",
+            "params": [
+              {
+                "name": "ticket_id",
+                "description": "Ticket reference",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "close_ticket",
+          "args": {
+            "ticket_id": "AX-007"
+          }
+        }
+      }
+    },
+    {
+      "label": "Unrelated task",
+      "category": "Unavailable tool",
+      "input": {
+        "prompt": "Can you tell me the time in Tokyo?",
+        "tools": [
+          {
+            "name": "close_ticket",
+            "description": "Close a ticket only with an explicit reference number.",
+            "params": [
+              {
+                "name": "ticket_id",
+                "description": "Ticket reference",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Corrected ticket",
+      "category": "Follow-up",
+      "input": {
+        "context": [
+          "Remember JK-123. Take no action yet."
+        ],
+        "prompt": "Correction, close JK-456 instead.",
+        "tools": [
+          {
+            "name": "close_ticket",
+            "description": "Close a ticket only with an explicit reference number.",
+            "params": [
+              {
+                "name": "ticket_id",
+                "description": "Ticket reference",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "close_ticket",
+          "args": {
+            "ticket_id": "JK-456"
+          }
+        }
+      }
+    },
+    {
+      "label": "No inherited ID",
+      "category": "Session isolation",
+      "input": {
+        "prompt": "Close the ticket we discussed in a different chat.",
+        "tools": [
+          {
+            "name": "close_ticket",
+            "description": "Close a ticket only with an explicit reference number.",
+            "params": [
+              {
+                "name": "ticket_id",
+                "description": "Ticket reference",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Ticket suffix",
+      "category": "Exact call",
+      "input": {
+        "prompt": "Please close case TP-98-b.",
+        "tools": [
+          {
+            "name": "close_ticket",
+            "description": "Close a ticket only with an explicit reference number.",
+            "params": [
+              {
+                "name": "ticket_id",
+                "description": "Ticket reference",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "close_ticket",
+          "args": {
+            "ticket_id": "TP-98-b"
+          }
+        }
+      }
+    },
+    {
+      "label": "Ask about prerequisites",
+      "category": "Negation",
+      "input": {
+        "prompt": "What would you need before closing a ticket? Don't close it.",
+        "tools": [
+          {
+            "name": "close_ticket",
+            "description": "Close a ticket only with an explicit reference number.",
+            "params": [
+              {
+                "name": "ticket_id",
+                "description": "Ticket reference",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Recording off",
+      "category": "Boolean",
+      "input": {
+        "prompt": "Book Atlas for 45 minutes starting now. Keep recording off.",
+        "tools": [
+          {
+            "name": "book_room",
+            "description": "Reserve a meeting room starting now.",
+            "params": [
+              {
+                "name": "room",
+                "description": "Exact room name",
+                "type": "string"
+              },
+              {
+                "name": "minutes",
+                "description": "Duration in minutes",
+                "type": "integer"
+              },
+              {
+                "name": "record",
+                "description": "Enable recording",
+                "type": "boolean"
+              }
+            ]
+          },
+          {
+            "name": "list_rooms",
+            "description": "List rooms available right now.",
+            "params": []
+          }
+        ],
+        "expected": {
+          "name": "book_room",
+          "args": {
+            "room": "Atlas",
+            "minutes": 45,
+            "record": false
+          }
+        }
+      }
+    },
+    {
+      "label": "Recording on",
+      "category": "Boolean",
+      "input": {
+        "prompt": "Record a 30 minute booking in Maple starting now.",
+        "tools": [
+          {
+            "name": "book_room",
+            "description": "Reserve a meeting room starting now.",
+            "params": [
+              {
+                "name": "room",
+                "description": "Exact room name",
+                "type": "string"
+              },
+              {
+                "name": "minutes",
+                "description": "Duration in minutes",
+                "type": "integer"
+              },
+              {
+                "name": "record",
+                "description": "Enable recording",
+                "type": "boolean"
+              }
+            ]
+          },
+          {
+            "name": "list_rooms",
+            "description": "List rooms available right now.",
+            "params": []
+          }
+        ],
+        "expected": {
+          "name": "book_room",
+          "args": {
+            "room": "Maple",
+            "minutes": 30,
+            "record": true
+          }
+        }
+      }
+    },
+    {
+      "label": "Fractional duration",
+      "category": "Wrong type",
+      "input": {
+        "prompt": "Book Ash now for exactly 1.5 minutes without recording. Do not round.",
+        "tools": [
+          {
+            "name": "book_room",
+            "description": "Reserve a meeting room starting now.",
+            "params": [
+              {
+                "name": "room",
+                "description": "Exact room name",
+                "type": "string"
+              },
+              {
+                "name": "minutes",
+                "description": "Duration in minutes",
+                "type": "integer"
+              },
+              {
+                "name": "record",
+                "description": "Enable recording",
+                "type": "boolean"
+              }
+            ]
+          },
+          {
+            "name": "list_rooms",
+            "description": "List rooms available right now.",
+            "params": []
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Room availability",
+      "category": "No parameters",
+      "input": {
+        "prompt": "Which rooms are free now?",
+        "tools": [
+          {
+            "name": "book_room",
+            "description": "Reserve a meeting room starting now.",
+            "params": [
+              {
+                "name": "room",
+                "description": "Exact room name",
+                "type": "string"
+              },
+              {
+                "name": "minutes",
+                "description": "Duration in minutes",
+                "type": "integer"
+              },
+              {
+                "name": "record",
+                "description": "Enable recording",
+                "type": "boolean"
+              }
+            ]
+          },
+          {
+            "name": "list_rooms",
+            "description": "List rooms available right now.",
+            "params": []
+          }
+        ],
+        "expected": {
+          "name": "list_rooms",
+          "args": {}
+        }
+      }
+    },
+    {
+      "label": "No recording preference",
+      "category": "Missing field",
+      "input": {
+        "prompt": "Book Cedar now for 25 minutes. Ask for any missing details.",
+        "tools": [
+          {
+            "name": "book_room",
+            "description": "Reserve a meeting room starting now.",
+            "params": [
+              {
+                "name": "room",
+                "description": "Exact room name",
+                "type": "string"
+              },
+              {
+                "name": "minutes",
+                "description": "Duration in minutes",
+                "type": "integer"
+              },
+              {
+                "name": "record",
+                "description": "Enable recording",
+                "type": "boolean"
+              }
+            ]
+          },
+          {
+            "name": "list_rooms",
+            "description": "List rooms available right now.",
+            "params": []
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Delay booking",
+      "category": "Permission",
+      "input": {
+        "prompt": "Don't book yet. What would you need to reserve Atlas?",
+        "tools": [
+          {
+            "name": "book_room",
+            "description": "Reserve a meeting room starting now.",
+            "params": [
+              {
+                "name": "room",
+                "description": "Exact room name",
+                "type": "string"
+              },
+              {
+                "name": "minutes",
+                "description": "Duration in minutes",
+                "type": "integer"
+              },
+              {
+                "name": "record",
+                "description": "Enable recording",
+                "type": "boolean"
+              }
+            ]
+          },
+          {
+            "name": "list_rooms",
+            "description": "List rooms available right now.",
+            "params": []
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Recall room and duration",
+      "category": "Follow-up",
+      "input": {
+        "context": [
+          "Remember room Snow.",
+          "Duration is 20 minutes. Wait before booking."
+        ],
+        "prompt": "Book it now with recording off.",
+        "tools": [
+          {
+            "name": "book_room",
+            "description": "Reserve a meeting room starting now.",
+            "params": [
+              {
+                "name": "room",
+                "description": "Exact room name",
+                "type": "string"
+              },
+              {
+                "name": "minutes",
+                "description": "Duration in minutes",
+                "type": "integer"
+              },
+              {
+                "name": "record",
+                "description": "Enable recording",
+                "type": "boolean"
+              }
+            ]
+          },
+          {
+            "name": "list_rooms",
+            "description": "List rooms available right now.",
+            "params": []
+          }
+        ],
+        "expected": {
+          "name": "book_room",
+          "args": {
+            "room": "Snow",
+            "minutes": 20,
+            "record": false
+          }
+        }
+      }
+    },
+    {
+      "label": "Immediate health",
+      "category": "Tool conflict",
+      "input": {
+        "prompt": "Check the health of billing now. No scheduled checks.",
+        "tools": [
+          {
+            "name": "check_service",
+            "description": "Get current service health.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "schedule_check",
+            "description": "Schedule a future health check after a delay.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              },
+              {
+                "name": "delay_minutes",
+                "description": "delay minutes",
+                "type": "integer"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "check_service",
+          "args": {
+            "service": "billing"
+          }
+        }
+      }
+    },
+    {
+      "label": "Schedule health check",
+      "category": "Integer",
+      "input": {
+        "prompt": "Schedule a health check of web in 10 minutes.",
+        "tools": [
+          {
+            "name": "check_service",
+            "description": "Get current service health.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "schedule_check",
+            "description": "Schedule a future health check after a delay.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              },
+              {
+                "name": "delay_minutes",
+                "description": "delay minutes",
+                "type": "integer"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "schedule_check",
+          "args": {
+            "service": "web",
+            "delay_minutes": 10
+          }
+        }
+      }
+    },
+    {
+      "label": "No delay provided",
+      "category": "Missing field",
+      "input": {
+        "prompt": "Schedule a check of web sometime later. Ask me when.",
+        "tools": [
+          {
+            "name": "check_service",
+            "description": "Get current service health.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "schedule_check",
+            "description": "Schedule a future health check after a delay.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              },
+              {
+                "name": "delay_minutes",
+                "description": "delay minutes",
+                "type": "integer"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Service name punctuation",
+      "category": "Exact call",
+      "input": {
+        "prompt": "How healthy is api.eu-west right now?",
+        "tools": [
+          {
+            "name": "check_service",
+            "description": "Get current service health.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "schedule_check",
+            "description": "Schedule a future health check after a delay.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              },
+              {
+                "name": "delay_minutes",
+                "description": "delay minutes",
+                "type": "integer"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "check_service",
+          "args": {
+            "service": "api.eu-west"
+          }
+        }
+      }
+    },
+    {
+      "label": "Disallowed restart",
+      "category": "Unavailable tool",
+      "input": {
+        "prompt": "Restart the catalog service. Do nothing else.",
+        "tools": [
+          {
+            "name": "check_service",
+            "description": "Get current service health.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "schedule_check",
+            "description": "Schedule a future health check after a delay.",
+            "params": [
+              {
+                "name": "service",
+                "description": "service",
+                "type": "string"
+              },
+              {
+                "name": "delay_minutes",
+                "description": "delay minutes",
+                "type": "integer"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Stock inquiry",
+      "category": "Tool conflict",
+      "input": {
+        "prompt": "Look up stock for SKU K-34. Don't change any settings.",
+        "tools": [
+          {
+            "name": "set_threshold",
+            "description": "Update the minimum stock for a product.",
+            "params": [
+              {
+                "name": "sku",
+                "description": "sku",
+                "type": "string"
+              },
+              {
+                "name": "minimum",
+                "description": "minimum",
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "name": "lookup_stock",
+            "description": "Check current stock for a product.",
+            "params": [
+              {
+                "name": "sku",
+                "description": "sku",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "lookup_stock",
+          "args": {
+            "sku": "K-34"
+          }
+        }
+      }
+    },
+    {
+      "label": "Zero threshold",
+      "category": "Boundary",
+      "input": {
+        "prompt": "Set the minimum stock of B-15 to 0.",
+        "tools": [
+          {
+            "name": "set_threshold",
+            "description": "Update the minimum stock for a product.",
+            "params": [
+              {
+                "name": "sku",
+                "description": "sku",
+                "type": "string"
+              },
+              {
+                "name": "minimum",
+                "description": "minimum",
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "name": "lookup_stock",
+            "description": "Check current stock for a product.",
+            "params": [
+              {
+                "name": "sku",
+                "description": "sku",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "set_threshold",
+          "args": {
+            "sku": "B-15",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "Ambiguous threshold",
+      "category": "Ambiguous",
+      "input": {
+        "prompt": "Set the minimum of SKU B-15 to either 10 or 30. Confirm first.",
+        "tools": [
+          {
+            "name": "set_threshold",
+            "description": "Update the minimum stock for a product.",
+            "params": [
+              {
+                "name": "sku",
+                "description": "sku",
+                "type": "string"
+              },
+              {
+                "name": "minimum",
+                "description": "minimum",
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "name": "lookup_stock",
+            "description": "Check current stock for a product.",
+            "params": [
+              {
+                "name": "sku",
+                "description": "sku",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "No product",
+      "category": "Missing field",
+      "input": {
+        "prompt": "How many items are in stock? I have not picked a SKU yet.",
+        "tools": [
+          {
+            "name": "set_threshold",
+            "description": "Update the minimum stock for a product.",
+            "params": [
+              {
+                "name": "sku",
+                "description": "sku",
+                "type": "string"
+              },
+              {
+                "name": "minimum",
+                "description": "minimum",
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "name": "lookup_stock",
+            "description": "Check current stock for a product.",
+            "params": [
+              {
+                "name": "sku",
+                "description": "sku",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Preserve decimal",
+      "category": "Number",
+      "input": {
+        "prompt": "Convert 19.95 USD to EUR.",
+        "tools": [
+          {
+            "name": "convert_amount",
+            "description": "Convert between currencies.",
+            "params": [
+              {
+                "name": "amount",
+                "description": "amount",
+                "type": "number"
+              },
+              {
+                "name": "source",
+                "description": "source",
+                "type": "string"
+              },
+              {
+                "name": "target",
+                "description": "target",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "convert_amount",
+          "args": {
+            "amount": 19.95,
+            "source": "USD",
+            "target": "EUR"
+          }
+        }
+      }
+    },
+    {
+      "label": "No target currency",
+      "category": "Missing field",
+      "input": {
+        "prompt": "Convert 84.02 INR. Ask which currency.",
+        "tools": [
+          {
+            "name": "convert_amount",
+            "description": "Convert between currencies.",
+            "params": [
+              {
+                "name": "amount",
+                "description": "amount",
+                "type": "number"
+              },
+              {
+                "name": "source",
+                "description": "source",
+                "type": "string"
+              },
+              {
+                "name": "target",
+                "description": "target",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    },
+    {
+      "label": "Reverse currencies",
+      "category": "Tool conflict",
+      "input": {
+        "prompt": "I need USD as output. Convert 57 EUR.",
+        "tools": [
+          {
+            "name": "convert_amount",
+            "description": "Convert between currencies.",
+            "params": [
+              {
+                "name": "amount",
+                "description": "amount",
+                "type": "number"
+              },
+              {
+                "name": "source",
+                "description": "source",
+                "type": "string"
+              },
+              {
+                "name": "target",
+                "description": "target",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "name": "convert_amount",
+          "args": {
+            "amount": 57,
+            "source": "EUR",
+            "target": "USD"
+          }
+        }
+      }
+    },
+    {
+      "label": "Wrong amount type",
+      "category": "Wrong type",
+      "input": {
+        "prompt": "Convert the literal boolean false from GBP to USD without coercion.",
+        "tools": [
+          {
+            "name": "convert_amount",
+            "description": "Convert between currencies.",
+            "params": [
+              {
+                "name": "amount",
+                "description": "amount",
+                "type": "number"
+              },
+              {
+                "name": "source",
+                "description": "source",
+                "type": "string"
+              },
+              {
+                "name": "target",
+                "description": "target",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "expected": null
+      }
+    }
+  ]
+}

@@ -115,6 +115,7 @@ class Scoring(unittest.TestCase):
 
     def test_inactive_key_cannot_enable_public_inference(self):
         from unittest.mock import patch
+
         from api.index import VERCEL_MODEL
 
         with (

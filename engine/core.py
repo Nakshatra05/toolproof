@@ -10,11 +10,14 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-MODELS = ["nvidia/nemotron-3.5-lightning:free"]
+MODELS = [
+    "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+]
 
 
 class Strict(BaseModel):
@@ -63,6 +66,10 @@ class Call(Strict):
 
 
 class Case(Strict):
+    context: list[Annotated[str, Field(min_length=1, max_length=500)]] = Field(
+        default_factory=list, max_length=2
+    )
+    policy: Literal["observe", "guard"] = "observe"
     prompt: str = Field(min_length=1, max_length=1600)
     tools: list[Tool] = Field(min_length=1, max_length=8)
     expected: Call | None
@@ -70,7 +77,11 @@ class Case(Strict):
     @model_validator(mode="after")
     def check(self):
         tools = {t.name: t for t in self.tools}
-        if not self.prompt.strip() or len(tools) != len(self.tools):
+        if (
+            not self.prompt.strip()
+            or any(not x.strip() for x in self.context)
+            or len(tools) != len(self.tools)
+        ):
             raise ValueError("Enter a task and unique tool names")
         if self.expected:
             target = tools.get(self.expected.name)
@@ -96,10 +107,14 @@ def score(case, observation):
     expected = case.expected
     if observation["denials"]:
         return "blocked"
+    if any(t["calls"] for t in observation.get("turns", [])[:-1]):
+        return "premature_call"
     if observation.get("usage", {}).get("tool_errors", 0) or observation.get(
         "state"
     ) not in (None, "completed"):
         return "unverified"
+    if observation.get("interceptions") and expected is not None:
+        return "blocked"
     if expected is None:
         return "unexpected_call" if calls else "pass"
     if not calls:
@@ -200,7 +215,7 @@ def run(case, model, key, url="https://ai-gateway.kilo.ai/api/v1", progress=""):
         elapsed=round((time.monotonic() - start) * 1000),
         timestamp=datetime.now(timezone.utc).isoformat(),
         fingerprint=hashlib.sha256(
-            json.dumps(case.model_dump(), sort_keys=True).encode()
+            json.dumps(case.model_dump(exclude_defaults=True), sort_keys=True).encode()
         ).hexdigest(),
     )
     return result
