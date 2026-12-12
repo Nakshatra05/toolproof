@@ -248,7 +248,11 @@ export async function execute(
       const e = JSON.parse(line);
       if (e.error) throw Error(e.error);
       if (e.report) return record.parse({ input, report: e.report });
-      tick(e.label + (e.index ? " #" + e.index : "") + " · " + seconds(e.ms));
+      tick(
+        e.label +
+          (e.index ? " #" + e.index : "") +
+          (typeof e.ms === "number" ? " · " + seconds(e.ms) : ""),
+      );
     }
   }
 }

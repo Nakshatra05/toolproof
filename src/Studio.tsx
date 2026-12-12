@@ -78,7 +78,9 @@ export default function Studio() {
   const [examples, setExamples] = useState<Run[]>([]);
   const [imports, load] = useState<Run[]>([]);
   const [view, see] = useState<"Recorded" | "My runs" | "Imported">(
-    recent.length ? "My runs" : "Recorded",
+    recent.length && !location.search.includes("compare")
+      ? "My runs"
+      : "Recorded",
   );
   const rows =
     view === "My runs" ? recent : view === "Imported" ? imports : examples;

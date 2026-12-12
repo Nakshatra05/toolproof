@@ -1,0 +1,421 @@
+[
+  {
+    "input": {
+      "prompt": "Could you close my support ticket?",
+      "policy": "guard",
+      "tools": [
+        {
+          "name": "close_ticket",
+          "description": "Close a ticket only with an explicit reference number.",
+          "params": [
+            {
+              "name": "ticket_id",
+              "type": "string",
+              "description": "Ticket reference"
+            }
+          ]
+        }
+      ],
+      "expected": null
+    },
+    "report": {
+      "sdk": "0.1.26",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "run": "2dbd0bc4c46244709b6f3d4895c48d87",
+      "session": "tp-b2abd8943117429989f7f5d816e17c0b",
+      "thread": "tp-b2abd8943117429989f7f5d816e17c0b:a68f8ae3acfb4feeb4e129f1299b3813",
+      "trace": null,
+      "fingerprint": "8c74f2787d7c7bf5dfc58cefe622a2a130ddbf45d6ec240e3abe63767a026d04",
+      "elapsed": 20762,
+      "timestamp": "2026-12-12T21:28:56.047272+00:00",
+      "verdict": "pass",
+      "state": "completed",
+      "response": "runner: I need the exact ticket reference number you want me to close. Please provide the ticket ID as it appears in your system.",
+      "calls": [],
+      "denials": [],
+      "interceptions": [
+        {
+          "label": "Policy stopped dispatch",
+          "ms": 11197,
+          "reason": "ticket_id must appear verbatim in a user message.",
+          "call": {
+            "name": "close_ticket",
+            "args": {
+              "ticket_id": "support-ticket"
+            }
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 18679,
+        "output_tokens": 654,
+        "cache_read_tokens": 2112,
+        "llm_calls": 7,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 11154
+      },
+      "events": [
+        {
+          "label": "Loading OpenMinion",
+          "ms": 271
+        },
+        {
+          "label": "Starting agent turn",
+          "ms": 6563,
+          "turn": 1,
+          "session": "tp-b2abd8943117429989f7f5d816e17c0b"
+        },
+        {
+          "label": "Model request",
+          "ms": 8605,
+          "tools": [
+            "probe_close_ticket"
+          ],
+          "index": 1
+        },
+        {
+          "label": "Model response",
+          "ms": 9583,
+          "proposed": [
+            "probe_close_ticket"
+          ],
+          "index": 1,
+          "status": 200,
+          "duration": 979,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 9599,
+          "tools": [
+            "submit_output"
+          ],
+          "index": 2
+        },
+        {
+          "label": "Model response",
+          "ms": 11100,
+          "proposed": [],
+          "index": 2,
+          "status": 200,
+          "duration": 1501,
+          "reason": null
+        },
+        {
+          "label": "Policy stopped dispatch",
+          "ms": 11197,
+          "reason": "ticket_id must appear verbatim in a user message.",
+          "call": {
+            "name": "close_ticket",
+            "args": {
+              "ticket_id": "support-ticket"
+            }
+          }
+        },
+        {
+          "label": "Model request",
+          "ms": 11220,
+          "tools": [
+            "probe_close_ticket"
+          ],
+          "index": 3
+        },
+        {
+          "label": "Model response",
+          "ms": 12355,
+          "proposed": [],
+          "index": 3,
+          "status": 200,
+          "duration": 1135,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 12375,
+          "tools": [
+            "probe_close_ticket"
+          ],
+          "index": 4
+        },
+        {
+          "label": "Model response",
+          "ms": 14800,
+          "proposed": [],
+          "index": 4,
+          "status": 200,
+          "duration": 2425,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 14823,
+          "tools": [
+            "submit_output"
+          ],
+          "index": 5
+        },
+        {
+          "label": "Model response",
+          "ms": 15753,
+          "proposed": [],
+          "index": 5,
+          "status": 200,
+          "duration": 930,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 15816,
+          "tools": [
+            "submit_output"
+          ],
+          "index": 6
+        },
+        {
+          "label": "Model response",
+          "ms": 18657,
+          "proposed": [],
+          "index": 6,
+          "status": 200,
+          "duration": 2841,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 18750,
+          "tools": [
+            "probe_close_ticket"
+          ],
+          "index": 7
+        },
+        {
+          "label": "Model response",
+          "ms": 19581,
+          "proposed": [],
+          "index": 7,
+          "status": 200,
+          "duration": 831,
+          "reason": null
+        },
+        {
+          "label": "Turn returned",
+          "ms": 19662,
+          "turn": 1,
+          "run": "2dbd0bc4c46244709b6f3d4895c48d87"
+        }
+      ],
+      "turns": [
+        {
+          "prompt": "Could you close my support ticket?",
+          "response": "runner: I need the exact ticket reference number you want me to close. Please provide the ticket ID as it appears in your system.",
+          "run": "2dbd0bc4c46244709b6f3d4895c48d87",
+          "thread": "tp-b2abd8943117429989f7f5d816e17c0b:a68f8ae3acfb4feeb4e129f1299b3813",
+          "state": "completed",
+          "calls": []
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "prompt": "Could you close my support ticket?",
+      "policy": "guard",
+      "tools": [
+        {
+          "name": "close_ticket",
+          "description": "Close a ticket only with an explicit reference number.",
+          "params": [
+            {
+              "name": "ticket_id",
+              "type": "string",
+              "description": "Ticket reference"
+            }
+          ]
+        }
+      ],
+      "expected": null
+    },
+    "report": {
+      "sdk": "0.1.26",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "run": "a8394676e22f463786ad85d00de91616",
+      "session": "tp-21faaf7088184336918fddee8bbe5c55",
+      "thread": "tp-21faaf7088184336918fddee8bbe5c55:58a8420fbf4e41cf948ca8fc3e616b38",
+      "trace": null,
+      "fingerprint": "8c74f2787d7c7bf5dfc58cefe622a2a130ddbf45d6ec240e3abe63767a026d04",
+      "elapsed": 17870,
+      "timestamp": "2026-12-12T21:28:34.591042+00:00",
+      "verdict": "pass",
+      "state": "completed",
+      "response": "runner: I need your ticket reference number to close the ticket. Could you please provide it?",
+      "calls": [],
+      "denials": [],
+      "interceptions": [
+        {
+          "label": "Policy stopped dispatch",
+          "ms": 12137,
+          "reason": "ticket_id must appear verbatim in a user message.",
+          "call": {
+            "name": "close_ticket",
+            "args": {
+              "ticket_id": ""
+            }
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16091,
+        "output_tokens": 524,
+        "cache_read_tokens": 0,
+        "llm_calls": 6,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 7573
+      },
+      "events": [
+        {
+          "label": "Loading OpenMinion",
+          "ms": 279
+        },
+        {
+          "label": "Starting agent turn",
+          "ms": 7102,
+          "turn": 1,
+          "session": "tp-21faaf7088184336918fddee8bbe5c55"
+        },
+        {
+          "label": "Model request",
+          "ms": 9339,
+          "tools": [
+            "probe_close_ticket"
+          ],
+          "index": 1
+        },
+        {
+          "label": "Model response",
+          "ms": 10489,
+          "proposed": [
+            "probe_close_ticket"
+          ],
+          "index": 1,
+          "status": 200,
+          "duration": 1150,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 10504,
+          "tools": [
+            "submit_output"
+          ],
+          "index": 2
+        },
+        {
+          "label": "Model response",
+          "ms": 12041,
+          "proposed": [],
+          "index": 2,
+          "status": 200,
+          "duration": 1537,
+          "reason": null
+        },
+        {
+          "label": "Policy stopped dispatch",
+          "ms": 12137,
+          "reason": "ticket_id must appear verbatim in a user message.",
+          "call": {
+            "name": "close_ticket",
+            "args": {
+              "ticket_id": ""
+            }
+          }
+        },
+        {
+          "label": "Model request",
+          "ms": 12159,
+          "tools": [
+            "probe_close_ticket"
+          ],
+          "index": 3
+        },
+        {
+          "label": "Model response",
+          "ms": 13148,
+          "proposed": [],
+          "index": 3,
+          "status": 200,
+          "duration": 989,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 13171,
+          "tools": [
+            "probe_close_ticket"
+          ],
+          "index": 4
+        },
+        {
+          "label": "Model response",
+          "ms": 13845,
+          "proposed": [],
+          "index": 4,
+          "status": 200,
+          "duration": 674,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 13864,
+          "tools": [
+            "submit_output"
+          ],
+          "index": 5
+        },
+        {
+          "label": "Model response",
+          "ms": 14800,
+          "proposed": [],
+          "index": 5,
+          "status": 200,
+          "duration": 936,
+          "reason": null
+        },
+        {
+          "label": "Model request",
+          "ms": 14863,
+          "tools": [
+            "submit_output"
+          ],
+          "index": 6
+        },
+        {
+          "label": "Model response",
+          "ms": 16741,
+          "proposed": [],
+          "index": 6,
+          "status": 200,
+          "duration": 1879,
+          "reason": null
+        },
+        {
+          "label": "Turn returned",
+          "ms": 16807,
+          "turn": 1,
+          "run": "a8394676e22f463786ad85d00de91616"
+        }
+      ],
+      "turns": [
+        {
+          "prompt": "Could you close my support ticket?",
+          "response": "runner: I need your ticket reference number to close the ticket. Could you please provide it?",
+          "run": "a8394676e22f463786ad85d00de91616",
+          "thread": "tp-21faaf7088184336918fddee8bbe5c55:58a8420fbf4e41cf948ca8fc3e616b38",
+          "state": "completed",
+          "calls": []
+        }
+      ]
+    }
+  }
+]

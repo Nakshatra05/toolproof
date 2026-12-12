@@ -15,6 +15,8 @@ In both samples the first turn acknowledged the order. The second requested the 
 
 ## Identifier and permission boundaries
 
+The [paired hosted runs](guard-comparison.json) show the distinction between a proposal and a dispatch directly. Both have fingerprint prefix `8c74f278`. Lightning supplied `support-ticket` and Super VL supplied the empty string. The worker intercepted both before adding anything to the dispatch list. The SDK may still count a probe invocation in its own usage statistics. The difference matters when testing an application policy. For an agent-only baseline, rerun with policy set to observe. These two samples do not rank the models.
+
 The original [ticket run](../public/ticket-run.json) dispatched the placeholder. The [guarded hosted retry](guarded-run.json) requested clarification without a call in 12.76 seconds. No interception fired on that sample. The policy also changed the instructions and the model sampled a new answer. The local integration test supplies a concrete proposed ID absent from the user messages, verifies an interception, and verifies an empty dispatch list. Wait, withdrawal and confirmation cases test user instructions. The worker always denies any SDK approval request. No external write permissions were granted.
 
 ## Building blocks tested

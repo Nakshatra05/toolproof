@@ -23,7 +23,31 @@ import {
   type Run,
   type Input,
 } from "./records";
-export function Analytics({ runs }: { runs: Run[] }) {
+export function Analytics({
+  runs,
+  inspect,
+}: {
+  runs: Run[];
+  inspect: (id: string) => void;
+}) {
+  const matched = Array.from(new Set(runs.map((x) => x.report.fingerprint)))
+    .map((fp) => {
+      const group = runs
+        .filter((x) => x.report.fingerprint === fp)
+        .sort(
+          (a, b) =>
+            Date.parse(b.report.timestamp) - Date.parse(a.report.timestamp),
+        );
+      return group.filter(
+        (row, i) =>
+          group.findIndex(
+            (other) => other.report.model === row.report.model,
+          ) === i,
+      );
+    })
+    .filter((group) => group.length > 1);
+  const [index, choose] = useState(0);
+  const group = matched[index];
   const history = [...runs]
     .sort(
       (a, b) => Date.parse(a.report.timestamp) - Date.parse(b.report.timestamp),
@@ -84,10 +108,61 @@ export function Analytics({ runs }: { runs: Run[] }) {
           </div>
         </div>
       </div>
-      <details className="breakdown">
+      <details className="breakdown" open={location.search.includes("compare")}>
         <summary>
           Compare models &amp; tools <span>+</span>
         </summary>
+        {group && (
+          <div className="matrix">
+            <label>
+              Matched case
+              <select
+                aria-label="Matched case"
+                value={index}
+                onChange={(e) => choose(Number(e.target.value))}
+              >
+                {matched.map(([r], i) => (
+                  <option value={i} key={i}>
+                    {r.input.policy === "guard" ? "Guard · " : ""}
+                    {r.input.prompt.slice(0, 85)} ·{" "}
+                    {r.report.fingerprint.slice(0, 8)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="matches">
+              {group.map(({ report: d }) => (
+                <section key={d.model}>
+                  <div className="rail">
+                    <strong>{short(d.model)}</strong>
+                    <span
+                      className={
+                        "stamp " + (d.verdict === "pass" ? "ok" : "bad")
+                      }
+                    >
+                      {d.verdict.replaceAll("_", " ")}
+                    </span>
+                  </div>
+                  <p>
+                    {seconds(d.elapsed)} · {d.usage.llm_calls ?? "—"} model
+                    calls
+                  </p>
+                  <small>Dispatched</small>
+                  <pre>{d.calls.map(show).join("\n") || "No call"}</pre>
+                  {d.interceptions?.map((e, i) => (
+                    <div className="intercept" key={i}>
+                      <small>Stopped at {seconds(e.ms)}</small>
+                      <pre>{e.call && show(e.call)}</pre>
+                    </div>
+                  ))}
+                  <button onClick={() => inspect(d.run)}>
+                    Inspect trace <ArrowRight size={16} />
+                  </button>
+                </section>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="splitstats">
           <div>
             <h4>Same inputs across models</h4>
@@ -391,7 +466,18 @@ export function Results({
   const active = rows.find((x) => x.report.run === selected) || rows[0];
   return (
     <>
-      <Analytics runs={runs} />
+      <Analytics
+        runs={runs}
+        inspect={(id) => {
+          search("");
+          pick(id);
+          requestAnimationFrame(() =>
+            document
+              .querySelector(".studio .detail")
+              ?.scrollIntoView({ block: "start" }),
+          );
+        }}
+      />
       <div className="board">
         <aside>
           <div className="rail">

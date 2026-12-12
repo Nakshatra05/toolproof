@@ -54,8 +54,8 @@ function Header() {
         <nav className={menu ? "show" : ""} onClick={() => set(false)}>
           <a href="/#how">How it works</a>
           <a href="/#examples">Examples</a>
-          <a href={studio ? "/lab" : "/studio"}>
-            {studio ? "Single case" : "Studio"}
+          <a href={studio ? "/lab" : "/#faq"}>
+            {studio ? "Single case" : "FAQ"}
           </a>
           <a href={repo}>
             <Git />
@@ -359,8 +359,8 @@ function Home() {
               already received the word “absent” as a ticket ID.
             </p>
             <div className="buttons">
-              <a className="btn green" href="/studio">
-                Inspect the trace <ArrowUpRight />
+              <a className="btn green" href="/studio?compare">
+                Compare the retries <ArrowUpRight />
               </a>
               <a href="/ticket-run.json">
                 Inspect JSON <ArrowUpRight size={18} />
@@ -393,7 +393,7 @@ function Home() {
           <div className="tag">02 / Examples</div>
           <h2>Put a tool to the test.</h2>
           <a className="film" href="/studio.mp4">
-            Watch the narrated investigation · 2:04 <ArrowUpRight size={20} />
+            Watch the narrated investigation · 2:20 <ArrowUpRight size={20} />
           </a>
           {examples.map(([Icon, title, body, code], i) => (
             <a className="example" href={"/lab?case=" + i} key={title}>
