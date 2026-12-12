@@ -288,7 +288,7 @@ function Home() {
             <span># Install the runner</span>
             {"\n"}pip install -r requirements.txt{"\n\n"}
             <span># Run the order case</span>
-            {"\n"}python -m toolproof public/order.json{"\n\n"}
+            {"\n"}python -m toolproof public/order.json --hosted{"\n\n"}
             <span># Process exit codes</span>
             {"\n"}0 Passed{"\n"}1 Mismatch{"\n"}2 Runtime or input error
           </pre>

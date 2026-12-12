@@ -114,7 +114,10 @@ class RunError(Exception):
 
 def run(case, model, key, url="https://ai-gateway.vercel.sh/v1"):
     start = time.monotonic()
-    worker = Path(__file__).with_name("worker.py").resolve()
+    paths = [
+        str(Path(__file__).resolve().parents[1]),
+        *(str(Path(p).resolve()) for p in sys.path if p),
+    ]
     with tempfile.TemporaryDirectory(prefix="tp-") as root:
         env = {
             k: v
@@ -134,6 +137,7 @@ def run(case, model, key, url="https://ai-gateway.vercel.sh/v1"):
             }
         }
         env.update(
+            PYTHONPATH=os.pathsep.join(paths),
             HOME=root,
             USERPROFILE=root,
             OPENMINION_HOME=root,
@@ -148,7 +152,7 @@ def run(case, model, key, url="https://ai-gateway.vercel.sh/v1"):
         )
         try:
             completed = subprocess.run(
-                [sys.executable, str(worker)],
+                [sys.executable, "-m", "engine.worker"],
                 cwd=root,
                 env=env,
                 input=case.model_dump_json(exclude={"expected"}),
@@ -163,7 +167,15 @@ def run(case, model, key, url="https://ai-gateway.vercel.sh/v1"):
         if completed.returncode or not path.exists():
             if env.get("TP_DEBUG") == "1":
                 print(completed.stderr, file=sys.stderr)
-            raise RunError("Runtime startup failed")
+            import re
+
+            diagnostic = re.findall(
+                r"(?:No module named '([a-zA-Z0-9_.]+)'|^(\w+Error):)",
+                completed.stderr,
+                re.M,
+            )
+            reason = "".join(diagnostic[-1]) if diagnostic else "process"
+            raise RunError(f"Runtime startup failed ({completed.returncode}, {reason})")
         result = json.loads(path.read_text(encoding="utf-8"))
     if "error" in result:
         raise RunError(result["error"] + " " + result.get("code", ""))

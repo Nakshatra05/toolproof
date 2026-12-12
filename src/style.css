@@ -228,7 +228,7 @@ pre,
 h1 {
   font-size: clamp(76px, 8.75vw, 132px);
   line-height: 0.92;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.05em;
   margin: 27px 0 37px -5px;
 }
 em {
@@ -673,4 +673,11 @@ footer .bar a:nth-child(2) {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+@media (min-width: 1051px) and (max-height: 810px) {
+  .gridHero { padding-block: 45px 55px; }
+  h1 { font-size: min(8.5vw, 15vh); margin-block: 22px 30px; }
+  .art img { max-width: 69vh; }
+  .intro p { font-size: 21px; }
+  .buttons { margin-top: 25px; }
 }
