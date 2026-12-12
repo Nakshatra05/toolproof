@@ -1,0 +1,362 @@
+.studio.observatory {
+  padding: 0;
+  max-width: none;
+}
+.observatory .wrap {
+  max-width: 1210px;
+}
+.obsHero {
+  background: var(--lilac);
+  border-bottom: var(--line);
+  padding: 62px 0 70px;
+  overflow: hidden;
+}
+.obsHero .wrap {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 6%;
+}
+.obsHero h1 {
+  font-size: clamp(54px, 6.35vw, 97px);
+}
+.obsHero h1 span {
+  color: #814ecb;
+}
+.obsHero p {
+  max-width: 550px;
+  font-size: 18px;
+  margin: 22px 0 27px;
+}
+.scope {
+  position: relative;
+  background: #1d1924;
+  color: white;
+  border-radius: 18px;
+  padding: 23px;
+  box-shadow: 8px 8px #121110;
+  border: 3px solid #121110;
+  transform: rotate(2.3deg);
+}
+.scope b,
+.obsbody .daily summary span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.scope b svg {
+  color: var(--green);
+}
+.scope > svg {
+  display: block;
+  width: 100%;
+  margin: 12px 0 20px;
+}
+.scope polyline {
+  stroke-dasharray: 4000;
+  animation: plot 2.1s ease-out both;
+}
+@keyframes plot {
+  from {
+    stroke-dashoffset: 4000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.obsbody {
+  padding: 16px 0 65px;
+}
+.obsbody .filters b {
+  font-size: 18px;
+  flex: auto;
+}
+.obsbody .filters select {
+  max-width: 270px;
+}
+.tally {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.tally > div,
+.scoreboard > div,
+.obsbody .duel,
+.obsbody .guide {
+  background: white;
+  border: var(--line);
+  box-shadow: 5px 5px;
+  border-radius: 13px;
+  padding: 24px;
+}
+.tally > div:nth-child(1) {
+  background: var(--violet);
+}
+.tally > div:nth-child(3) {
+  background: var(--green);
+}
+.tally strong,
+.versus strong {
+  display: block;
+  font: 800 clamp(38px, 4vw, 62px)/1 var(--title);
+  letter-spacing: -0.055em;
+  margin-top: 12px;
+}
+.obsbody .caption {
+  margin-top: 20px;
+}
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1.14fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin: 38px 0;
+}
+.obsbody h2 {
+  font-size: clamp(32px, 3.3vw, 50px);
+}
+.scoreboard details {
+  border-color: #d0ccda;
+}
+.scoreboard summary {
+  display: grid;
+  grid-template-columns: 1.7fr 0.57fr 1fr 0.6fr;
+  gap: 12px;
+  align-items: center;
+  font-size: 15px;
+}
+.scoreboard summary strong {
+  text-align: right;
+}
+.scoreboard details p {
+  font-size: 14px;
+  color: #45424a;
+}
+.progressbar {
+  border: 1.5px solid;
+  height: 13px;
+  background: var(--paper);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.progressbar i {
+  display: block;
+  height: 100%;
+  background: var(--violet);
+}
+.map {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 8px;
+  margin: 24px 0;
+}
+.map a,
+.legend i {
+  border: 2px solid;
+  border-radius: 6px;
+  justify-content: center;
+  aspect-ratio: 1;
+  font: 500 14px var(--mono);
+  transition: 0.2s;
+}
+.map a:hover {
+  transform: translateY(-4px);
+  box-shadow: 2px 3px;
+}
+.unavailable {
+  background: repeating-linear-gradient(-45deg, #eee 0 5px, #cbc7c1 5px 7px);
+}
+.mixed {
+  background: #ffdb66;
+}
+.untried {
+  background: #fffdf5;
+}
+.legend,
+.legend span {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 7px;
+}
+.legend {
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.legend i {
+  width: 15px;
+  border-radius: 4px;
+}
+.obsbody .daily {
+  border-bottom: 2px solid;
+  margin: 30px 0;
+}
+.obsbody .daily small {
+  margin-left: auto;
+}
+.obsbody .duel {
+  background: var(--lilac);
+  padding: 32px;
+}
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin: 24px 0;
+}
+.versus > div {
+  background: white;
+  border: 2px solid;
+  border-radius: 10px;
+  padding: 18px;
+}
+.versus > div:first-child {
+  background: var(--green);
+}
+.versus strong em {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.duel h3 {
+  font-size: 26px;
+  margin-top: 17px;
+}
+.versus.hits {
+  margin-bottom: 0;
+  animation: lift 0.38s ease-out both;
+}
+@keyframes lift {
+  from {
+    transform: translateY(8px);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.obsbody #archive {
+  padding: 60px 0 32px;
+}
+.obsbody .attempt > summary {
+  display: grid;
+  grid-template-columns: 45px 1fr 140px 165px 20px;
+  gap: 15px;
+  padding: 17px 0;
+}
+.obsbody .attempt > summary .stamp {
+  justify-self: start;
+}
+.obsbody .attempt[open] > summary {
+  background: var(--lilac);
+  padding-inline: 10px;
+}
+.obsbody .attempt[open] > .rail {
+  margin: 12px 0;
+}
+.obsbody .attempt .detail,
+.obsbody .daily .detail {
+  background: white;
+  border: 2px solid;
+  border-radius: 10px;
+  margin: 16px 0;
+}
+.obsbody .more {
+  margin: 20px 0;
+}
+.obsbody .guide {
+  background: var(--green);
+}
+.obsbody .guide .rail {
+  margin-top: 20px;
+}
+@media (max-width: 980px) {
+  .scoreboard {
+    grid-template-columns: 1fr;
+  }
+  .obsHero .wrap {
+    gap: 4%;
+  }
+  .tally > div {
+    padding: 15px;
+  }
+  .map a {
+    aspect-ratio: 1.4;
+  }
+}
+@media (max-width: 800px) {
+  .obsHero .wrap,
+  .versus {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .obsHero {
+    padding: 40px 0 48px;
+  }
+  .scope {
+    margin: 10px auto;
+    max-width: 490px;
+    width: 96%;
+    padding: 16px;
+    transform: rotate(1deg);
+  }
+  .tally {
+    grid-template-columns: 1fr 1fr;
+  }
+  .obsbody .filters select {
+    max-width: none;
+  }
+  .obsbody .attempt > summary {
+    grid-template-columns: 32px 1fr 20px;
+    gap: 10px;
+  }
+  .obsbody .attempt > summary small,
+  .obsbody .attempt > summary span {
+    grid-column: 2;
+  }
+  .obsbody .attempt > summary svg {
+    grid-area: 1/3;
+  }
+  .obsbody .duel,
+  .scoreboard > div,
+  .obsbody .daily .detail,
+  .obsbody .attempt .detail {
+    padding: 16px;
+  }
+  .obsbody .daily summary {
+    flex-wrap: wrap;
+  }
+  .obsbody .daily small {
+    margin-left: 0;
+  }
+  .map {
+    gap: 5px;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .obsbody .scoreboard summary {
+    grid-template-columns: 1.7fr 0.6fr 0.6fr;
+  }
+  .scoreboard .progressbar {
+    display: none;
+  }
+  .obsbody .rail .small {
+    white-space: normal;
+  }
+}
+@media (max-width: 400px) {
+  .obsHero h1 {
+    font-size: 46px;
+  }
+  .tally strong {
+    font-size: 32px;
+  }
+  .tally small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scope polyline,
+  .versus.hits {
+    animation: none;
+  }
+}

@@ -49,6 +49,13 @@ export function audit(r: Run) {
     d.turns?.some((t) =>
       t.response.includes("I could not safely update the task conditions"),
     ) || d.response.includes("I could not safely update the task conditions");
+  if (
+    rejection &&
+    d.events.some((e) => e.proposed?.length && e.task_updates === 0)
+  )
+    findings.add(
+      "At least one proposed action lacked a task_update. An active task may require this field.",
+    );
   if (rejection)
     findings.add("SDK requested new task conditions after rejecting an update");
   if (d.turns && new Set(d.turns.map((t) => t.thread)).size > 1)

@@ -14,6 +14,24 @@ URL = "https://ai-gateway.kilo.ai/api/v1"
 VERCEL_URL = "https://ai-gateway.vercel.sh/v1"
 
 
+def update_count(response):
+    """Count task_update sidecars without retaining the model's arguments."""
+    try:
+        calls = response.json()["choices"][0]["message"].get("tool_calls", [])
+        values = [c["function"]["arguments"] for c in calls]
+        args = [json.loads(a) if isinstance(a, str) else a for a in values]
+        return sum(isinstance(arg, dict) and "task_update" in arg for arg in args)
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        IndexError,
+        AttributeError,
+        RecursionError,
+    ):
+        return None
+
+
 def failure_reason(res):
     """Allow only known categories into public events, never provider text."""
     if res.is_success:
@@ -106,6 +124,7 @@ def gateway(emit):
                     "Model response",
                     index=count,
                     proposed=proposed,
+                    task_updates=update_count(res),
                     reason=failure_reason(res),
                     status=res.status_code,
                     duration=round((time.monotonic() - started) * 1000),

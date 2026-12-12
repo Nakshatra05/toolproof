@@ -1,7 +1,9 @@
 import { createRoot } from "react-dom/client";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import {
-  ArrowDown,
+  Activity,
+  Sun,
+  Moon,
   ArrowUpRight,
   ArrowRight,
   Menu,
@@ -24,6 +26,8 @@ const repo = "https://github.com/Nakshatra05/toolproof";
 const lab = location.pathname.startsWith("/lab");
 const studio = /^\/(studio|report|dashboard)\/?$/.test(location.pathname);
 const Studio = lazy(() => import("./Studio"));
+const Observatory = lazy(() => import("./Observatory"));
+const observatory = location.pathname.startsWith("/benchmarks");
 function Git() {
   return (
     <svg
@@ -47,12 +51,27 @@ function Logo() {
 }
 function Header() {
   const [menu, set] = useState(false);
+  const [dark, setDark] = useState(() => {
+    try {
+      return localStorage.getItem("tp-theme") === "night";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    document.documentElement.classList.toggle("night", dark);
+    try {
+      localStorage.setItem("tp-theme", dark ? "night" : "day");
+    } catch {}
+  }, [dark]);
   return (
     <header>
       <div className="wrap bar">
         <Logo />
         <nav className={menu ? "show" : ""} onClick={() => set(false)}>
-          <a href="/#how">How it works</a>
+          <a href="/benchmarks" aria-current={observatory ? "page" : undefined}>
+            Benchmarks
+          </a>
           <a href="/#examples">Examples</a>
           <a href={studio ? "/lab" : "/#faq"}>
             {studio ? "Single case" : "FAQ"}
@@ -61,6 +80,14 @@ function Header() {
             <Git />
             GitHub
           </a>
+          <button
+            className="theme"
+            aria-label={dark ? "Light mode" : "Dark mode"}
+            title={dark ? "Light mode" : "Dark mode"}
+            onClick={() => setDark(!dark)}
+          >
+            {dark ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
         </nav>
         <a
           className="btn small green"
@@ -296,8 +323,8 @@ function Home() {
                 <Terminal />
                 Run a test
               </a>
-              <a className="btn" href="#examples">
-                See examples <ArrowDown size={21} />
+              <a className="btn" href="/benchmarks">
+                Benchmarks <Activity size={21} />
               </a>
             </div>
           </div>
@@ -388,6 +415,39 @@ function Home() {
         </div>
       </section>
       <Tour />
+      <section className="wrap section split introbench">
+        <div>
+          <div className="tag">Public benchmark</div>
+          <h2>How often do agents get it right?</h2>
+          <p>
+            Follow 36 routing tests across orders, tickets, calendars and more.
+            Check which calls reached a handler, which requests timed out and
+            which IDs the agent invented.
+          </p>
+          <a className="btn purple" href="/benchmarks">
+            Open Observatory <ArrowUpRight />
+          </a>
+        </div>
+        <div className="boardposter">
+          <div className="railposter">
+            <Activity size={36} />
+            <code>TOOLPROOF / 36</code>
+          </div>
+          <strong>Try a case.</strong>
+          {[
+            "Ticket without a reference",
+            "Ticket with ID guard",
+            "Check without cancellation",
+            "Remember the order",
+          ].map((name, i) => (
+            <a key={i} href={"/studio?cases=" + i}>
+              <code>0{i + 1}</code>
+              {name}
+              <ArrowUpRight size={18} />
+            </a>
+          ))}
+        </div>
+      </section>
       <section id="examples" className="black">
         <div className="wrap section">
           <div className="tag">02 / Examples</div>
@@ -481,7 +541,13 @@ createRoot(document.getElementById("root")!).render(
   <>
     <Header />
     <main>
-      {studio ? (
+      {observatory ? (
+        <Suspense
+          fallback={<div className="wrap section">Loading observations…</div>}
+        >
+          <Observatory />
+        </Suspense>
+      ) : studio ? (
         <Suspense
           fallback={<div className="wrap section">Loading Studio…</div>}
         >
@@ -496,3 +562,4 @@ createRoot(document.getElementById("root")!).render(
   </>,
 );
 import "./cube.css";
+import "./theme.css";

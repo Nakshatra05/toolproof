@@ -76,6 +76,7 @@ const event = z.object({
   ms: z.number(),
   tools: z.array(text).optional(),
   proposed: z.array(text).optional(),
+  task_updates: z.number().nullish(),
   index: z.number().optional(),
   status: z.number().optional(),
   duration: z.number().optional(),

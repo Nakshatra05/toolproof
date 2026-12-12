@@ -1,0 +1,51 @@
+# Reliability Observatory
+
+[Open the Observatory](https://toolproof-plum.vercel.app/benchmarks) · [Inputs](../public/benchmark.json) · [Observations](../public/observations.json) · [Collection script](../scripts/measure.py)
+
+The public corpus asks one question per independent session. Did the application receive exactly the intended action, with the expected typed arguments, or no action when the agent was asked to wait? Cases include synthetic order references, support requests, service checks, calendar reservations, currency conversion and stock management. No tool has a connection to a business system.
+
+## How to read a result
+
+A **case** is a contract. A **sample** is a repetition for one model. An **attempt** ends in a report or an error. Each completed observation includes the actual prompts, tool schemas, expected values, SDK version, session IDs, events, handler arguments and a verdict.
+
+- Pass rate divides passing contracts by returned reports. An unverified or blocked verdict stays in the denominator.
+- Completion divides returned reports by attempted requests. Errors are shown in the archive. They never become passes, mismatches or zero latency observations.
+- Exact action includes only cases requiring a dispatch. A matching name with the wrong argument fails.
+- Unwanted dispatch counts no-call contracts where a handler recorded an action.
+- Unlisted ID checks literal string fields named id or ending in _id, _ref or _code against user messages available at the time. This heuristic includes stopped attempts. It can miss semantically invented values or flag legitimate normalization.
+- Follow-up pass requires the earlier messages to stay idle and the final contract to pass. It does not prove the agent understood or remembered every detail.
+- Guard intervention counts guarded cases with at least one stop. Intervention and pass are different measurements.
+- The latency plot uses chronological end-to-end runner times. Each model comparison pairs only completed reports with the same SDK version, case fingerprint and sample number. The illustration below the pair totals uses previously recorded examples.
+- The case map uses returned reports. Green means every returned report passed, even if some requests failed to return. Hover over a number for the error count. Select a number for the individual traces.
+
+## Collection limits
+
+The initial collection used two workers, at least seven seconds between starts, one OpenMinion 0.1.26 session per case and the free Kilo gateway. We began with the full Lightning corpus. Seven of the first eight Super VL observations returned HTTP 502, so we stopped that collection and repeated the Lightning corpus. Only finalized attempts are archived. Interrupted work in flight is excluded. Different samples can see different load, routing, and network conditions. HTTP errors in this dataset identify the service status, not the root cause.
+
+The archive includes unsigned runs from before signing was enabled. Existing observations were never re-signed. Each signature covers the hosted input and report, not the collection metadata, choice of samples or aggregation. No result here establishes model superiority or general production safety.
+
+## Reproduce and audit
+
+Install the Python requirements in the repository. Use a separate directory for each collection. Start with a small limit and check route availability. Rerunning with the same directory skips existing attempts. Increase the sample number to collect a new repetition, including after a provider error.
+
+```bash
+python scripts/measure.py results --limit 2 --sample 1
+python scripts/measure.py results --route 1 --limit 2 --sample 1
+python scripts/measure.py results --limit 2 --sample 2
+python scripts/measure.py results --export observations.json
+python scripts/verify.py report.json
+```
+
+The verification command accepts an individual hosted JSON report or a CLI array. It fails closed on a missing or invalid signature. For independent verification, remove the hexadecimal signature from the report. Add missing default values for context (empty array) and policy (observe) to the input. Canonicalize the object containing input and report with RFC 8785. Prefix the encoded bytes with `toolproof/run/v1` and one LF. Verify Ed25519 against the pinned release key in [verify.py](../scripts/verify.py). Verify the source of the key independently before relying on it. An authentic report can still have an incorrect expectation.
+
+## Daily series
+
+A Vercel cron invokes `/api/daily` daily in the 22:00 UTC hour. The authenticated call uses the same public order case and default model and records a signed report or an availability error in private Blob storage. The public read endpoint exposes only the last 30 synthetic checks. This daily series stays separate from the fixed benchmark cohort. The first observation appears after the first scheduled run. Deployments without a cron secret or private store should disable this job in vercel.json.
+
+## Share the coverage badge
+
+```md
+[![Toolproof benchmark](https://toolproof-plum.vercel.app/coverage.svg)](https://toolproof-plum.vercel.app/benchmarks)
+```
+
+The badge describes the breadth of this public dataset. It makes no assertion about a third-party project's test results.

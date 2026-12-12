@@ -72,7 +72,11 @@ export default function Studio() {
   const books = catalog ? [catalog, ...saved] : saved;
   const current = books[book];
   const [query, search] = useState("");
-  const [selected, pick] = useState([0]);
+  const requested = new URLSearchParams(location.search).get("cases");
+  const startCase =
+    requested && /^\d+$/.test(requested) && +requested < 36 ? +requested : 0;
+  const [selected, pick] = useState([startCase]);
+  const [tour, guide] = useState(0);
   const [category, filter] = useState("");
   const [routes, setRoutes] = useState<string[]>([]);
   const [models, choose] = useState<string[]>([]);
@@ -123,7 +127,11 @@ export default function Studio() {
     }
     fetch("/benchmark.json")
       .then((r) => r.json())
-      .then((a) => setCatalog(suite.parse(a)))
+      .then((a) => {
+        const data = suite.parse(a);
+        setCatalog(data);
+        if (startCase) search(data.cases[startCase].label);
+      })
       .catch(() => tell("Could not load case library. Reload to retry."));
     fetch("/recordings.json")
       .then((r) => r.json())
@@ -329,6 +337,65 @@ export default function Studio() {
           </button>
         </div>
       </div>
+      <div className="guidebar">
+        <button onClick={() => guide(tour ? 0 : 1)}>
+          {tour ? "Close guide" : "First run guide"} <ArrowRight size={15} />
+        </button>
+        <a href="/benchmarks">
+          Public benchmarks <ArrowRight size={15} />
+        </a>
+      </div>
+      {!!tour && (
+        <div className="firstRun">
+          <small>Step {tour} of 3</small>
+          <h3>
+            {
+              ["Inspect the incident", "Test the guard", "Check the evidence"][
+                tour - 1
+              ]
+            }
+          </h3>
+          <p>
+            {
+              [
+                "Open the recorded ticket trace. The reply asks for an ID, but the highlighted Call event contains an invented value.",
+                "Use the same missing-ticket prompt with the guard enabled. Select Run 1 check to start a real model turn. Use only public inputs.",
+                "In My runs, inspect guard stops and the typed arguments. A pass can include a stopped attempt. Share or export the trace for review.",
+              ][tour - 1]
+            }
+          </p>
+          <div className="rail left">
+            <button
+              className="btn small green"
+              disabled={!catalog || busy}
+              onClick={() => {
+                if (tour === 1) {
+                  see("Recorded");
+                  open("reports");
+                } else if (tour === 2) {
+                  reset(0);
+                  search(catalog!.cases[1].label);
+                  pick([1]);
+                  repeat(1);
+                  choose(routes.slice(0, 1));
+                } else {
+                  see("My runs");
+                  open("reports");
+                }
+              }}
+            >
+              {
+                ["Open recording", "Load guarded case", "Show my runs"][
+                  tour - 1
+                ]
+              }
+            </button>
+            <button onClick={() => guide((tour + 1) % 4)}>
+              {tour === 3 ? "Finish" : "Next step"} <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+      )}
       <div className="switch">
         <button
           aria-pressed={pane === "reports"}

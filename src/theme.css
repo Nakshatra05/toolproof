@@ -1,0 +1,249 @@
+nav .theme {
+  padding: 7px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+.introbench {
+  align-items: center;
+}
+.boardposter {
+  box-shadow: 8px 8px #121110;
+  background: #c4fb53;
+  color: #121110;
+  border-radius: 16px;
+  transform: rotate(2deg);
+  border: 3px solid;
+  padding: 32px;
+}
+.boardposter strong {
+  font: 800 clamp(40px, 5vw, 70px)/1 var(--title);
+  letter-spacing: -0.055em;
+  display: block;
+  margin: 22px 0;
+}
+.boardposter a,
+.railposter,
+.guidebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.boardposter a {
+  border-top: 2px solid;
+  padding: 15px 0;
+  transition: padding 0.18s;
+}
+.boardposter a:hover {
+  padding-inline: 8px;
+}
+.boardposter a svg {
+  margin-left: auto;
+}
+.guidebar {
+  margin: 18px 0 0;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.firstRun {
+  background: var(--lilac);
+  border: var(--line);
+  box-shadow: 4px 4px;
+  border-radius: 12px;
+  padding: 22px;
+  margin-top: 18px;
+}
+.firstRun h3 {
+  margin: 9px 0;
+}
+@media (min-width: 851px) and (max-width: 1080px) {
+  nav {
+    gap: 14px;
+  }
+  nav a {
+    font-size: 14px;
+  }
+  .bar .logo {
+    font-size: 27px;
+  }
+  .bar .btn {
+    font-size: 14px;
+    padding: 10px;
+  }
+}
+@media (max-width: 620px) {
+  .boardposter {
+    padding: 18px;
+  }
+  .boardposter a {
+    font-size: 14px;
+  }
+  .intro .buttons .btn {
+    font-size: 14px;
+  }
+}
+:root.night {
+  background: #16141e;
+  color: #fffdf5;
+}
+.night header,
+.night .show {
+  background: #201e2a;
+  color: #fffdf5;
+  border-color: #635771;
+}
+.night .hero:before {
+  filter: invert(1);
+}
+.night .hero .art {
+  background: radial-gradient(closest-side, #b68afc55, transparent);
+}
+.night
+  :is(
+    .btn,
+    .badge,
+    .paper,
+    .cards article,
+    .tile,
+    .strip,
+    .trace,
+    .terminal,
+    .boardposter,
+    .firstRun,
+    .tour,
+    .receipt,
+    #faq,
+    .tool,
+    .step,
+    .studio .mast .btn
+  ) {
+  color: #121110;
+}
+.night :is(.tour, .receipt, #faq) {
+  background: #2d263f;
+  color: #fffdf5;
+  border-color: #635771;
+}
+.night .deck,
+.night .receipt .trace,
+.night .terminal {
+  color: #121110;
+}
+.night #faq details {
+  border-color: #c9bde4;
+}
+.night .tag:before {
+  border-color: #c4fb53;
+}
+.night .black {
+  background: #0d0b14;
+}
+.night
+  .studio
+  :is(
+    .metrics > div,
+    .board > *,
+    .reportpage .detail,
+    .progress,
+    .tally > div,
+    .scoreboard > div,
+    .duel,
+    .obsHero,
+    .guide,
+    .attempt .detail,
+    .daily .detail,
+    .switch button,
+    .bad,
+    .ok,
+    .stamp,
+    .source[aria-pressed="true"]
+  ) {
+  color: #121110;
+}
+.night .studio .metrics .trend,
+.night .studio .switch button[aria-pressed="true"],
+.night .studio .scope {
+  color: white;
+}
+.night .studio .switch,
+.night .studio .breakdown,
+.night .studio .daily,
+.night .studio .attempt {
+  border-color: #7e748d;
+}
+.night .studio .attempt[open] > summary {
+  color: #121110;
+}
+.night .studio :is(.caption, .privacy) {
+  color: #ddd6ea;
+}
+.night .studio .stamp:not(.bad, .ok) {
+  background: var(--lilac);
+}
+.night .studio .detail .reply,
+.night .studio .detail .answers {
+  color: inherit;
+}
+.night .studio.reportpage > .detail {
+  color: #121110;
+}
+.night .lab .paper,
+.night .lab input,
+.night .lab textarea,
+.night .lab select {
+  color: #121110;
+}
+.night .studio .rail > input,
+.night .studio select,
+.night .studio textarea,
+.night input {
+  color: #121110;
+}
+.night .studio .firstRun {
+  color: #121110;
+}
+.night .studio .board > *,
+.night .studio.reportpage > .detail,
+.night .studio .scoreboard > div,
+.night .lab .paper {
+  background: #ede8fc;
+  box-shadow: 5px 5px #8d76af;
+}
+.night .studio .board > aside {
+  background: #e2d7fa;
+}
+.night .studio .breakdown .statrow {
+  border-color: #867593;
+}
+.night .studio .breakdown .matches section {
+  color: #121110;
+}
+.night .studio .tally > div {
+  border-color: #121110;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cards article,
+    .receipt .trace,
+    .boardposter {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0.4;
+        translate: 0 28px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+  }
+}
