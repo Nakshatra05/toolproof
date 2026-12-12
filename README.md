@@ -13,6 +13,29 @@ Toolproof gives agent developers a way to turn incidents like that into repeatab
 
 The probes have no connection to your ticketing system, order database or calendar. You can test cancellation and deletion routing without changing production data.
 
+## Test an existing agent
+
+[Python SDK](docs/sdk.md) · [Shipping example](examples/shipping.py) · [Watch a live terminal run (68s)](https://toolproof-plum.vercel.app/live.mp4) · [Research report (PDF)](https://toolproof-plum.vercel.app/reliability.pdf)
+
+Install with `python -m pip install .` in a Python 3.12 environment. Set `TP_URL` to a trusted OpenAI-compatible endpoint and select a tool-capable model with `TP_MODEL`. Import your own OpenMinion agent and use a [case file](docs/sdk.md) that describes the expected action.
+
+```python
+from toolproof import evaluate, compare
+from my_app import agent
+
+result = evaluate(agent=agent, suite="suite.json", mode="isolated", repeat=3)
+result.save("candidate.json")
+result.assert_passed()
+```
+
+Toolproof copies instructions and decorated tool definitions into fresh sessions with read-only probes. It leaves the original handlers, state and integrations untouched. The [SDK guide](docs/sdk.md) explains supported schemas, model selection and how to gate a GitHub Actions build on changes relative to a reviewed baseline.
+
+## [Did the guard help?](https://toolproof-plum.vercel.app/benchmarks#policy)
+
+In a separate [policy trial](public/trial.json), **each policy passed 5 of 8 complete pairs**. Both preserved 3 of 4 required actions. Both allowed a dispatch in 2 of 4 no-call checks. When the user mentioned two orders without choosing one, the guarded agent sent a cancellation for one of them to the isolated probe. A literal ID check cannot tell whether a user authorized a specific action.
+
+All 32 attempts are published. Eighteen returned signed reports and 14 were unavailable. Two reports had no completed counterpart. Small samples and interrupted service limit the conclusions. [Read the method](docs/observatory.md#paired-policy-trial) or reproduce the [terminal investigation](examples/investigate.py) with `python -m examples.investigate --out live-ticket.json`. The command verifies two stored reports, makes one new public inference run on a synthetic case and compares the results. [Recorded terminal output](docs/live.cast) · [Signed result](docs/live-ticket.json)
+
 ## [Reliability Observatory](https://toolproof-plum.vercel.app/benchmarks)
 
 **[Why did a time question trigger a ticket closure?](https://toolproof-plum.vercel.app/benchmarks?run=88a5231172944cd98076f293ee3405a2)** An agent was asked for the time in Tokyo. It dispatched `close_ticket(ticket_id="absent")` to a read-only probe. This signed trace is a particularly clear example of an unwanted action.
@@ -200,7 +223,7 @@ Import the repository into Vercel with the Vite preset and Python 3.12. The [con
 
 To opt into Vercel as an additional route, confirm the team can use Vercel AI Gateway, store `AI_GATEWAY_API_KEY` as a sensitive production variable and set `TOOLPROOF_ENABLE_VERCEL=1`. Redeploy and verify with the order case. A team may need a payment method even for a zero-priced model. The server checks the live price catalog before admitting each Vercel run. Remove the flag and redeploy to disable this option without deleting the key. The default Kilo route remains available independently.
 
-Free endpoints have variable capacity and quotas. The hosted service limits concurrent jobs and requests per instance. These are local limits, not a global abuse or spending control. Use a shared rate limiter, authentication and an approved inference endpoint before an organizational rollout. Temporary directories isolate SDK state, not untrusted code. The service accepts declarative schemas only. Do not use real customer identifiers, secrets or personal data. Clear browser history from the lab after working on a shared device.
+Free endpoints have variable capacity and quotas. In production, the [shared meter](api/meter.mjs) allows up to 10 starts per client IP and 60 overall per fixed minute, in addition to local concurrency limits. One agent turn may make several provider requests. Use authentication, a spending cap and an approved inference endpoint before an organizational rollout. Production requires the [private storage and environment setup](docs/studio.md#deployment). Temporary directories isolate SDK state. The service accepts declarative schemas only. Do not use real customer identifiers, secrets or personal data. Clear browser history from the lab after working on a shared device.
 
 For full-feature deployment, see [workspace storage and signature setup](docs/studio.md#deployment). The next priorities are nested schemas and comparisons across pinned runtime versions. Contributions should include a minimal non-sensitive case, a failing test or trace, and the expected behaviour.
 

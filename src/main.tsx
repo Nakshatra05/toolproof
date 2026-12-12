@@ -452,6 +452,9 @@ function Home() {
         <div className="wrap section">
           <div className="tag">02 / Examples</div>
           <h2>Put a tool to the test.</h2>
+          <a className="film" href="/live.mp4">
+            Watch a live terminal run · 1:08 <ArrowUpRight size={20} />
+          </a>
           <a className="film" href="/studio.mp4">
             Watch the narrated investigation · 2:52 <ArrowUpRight size={20} />
           </a>

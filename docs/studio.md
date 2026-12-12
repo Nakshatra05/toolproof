@@ -62,6 +62,12 @@ This is capability-based access. Every holder of the key has the same read, upda
 
 ## Deployment
 
+In Vercel production the Python runner requires a private Blob store, CRON_SECRET and VERCEL_PROJECT_PRODUCTION_URL even if the daily schedule is disabled. The admission check fails closed if the shared meter is unavailable. Use the same setup as the daily job below. The source of truth for Python deployment dependencies is pyproject.toml. Keep requirements.txt synchronized.
+
+The runner authenticates capacity updates with HMAC using a separate message prefix. The private ledger tracks minute-specific client digests and fixed-window counts. On the next write in a new minute the counter window is replaced. The last 60 measured outcomes record only route, availability, time and duration. Public GET /api/capacity shows aggregates for the last hour. This is operational telemetry, separate from signed evidence. Static hosting and local FastAPI do not include this production service.
+
+When the provider reports a quota error Studio pauses the suite. Retry unfinished checks after service returns. Completed reports remain in history. Select a numbered point on the execution map to see the offered tools, proposed names, arguments, intervention or response for that event. A proposal can end without a handler call.
+
 The local Vite and FastAPI setup supports inference and analysis. The cloud and daily routes additionally need the deployed Node functions and a private Blob store with `BLOB_READ_WRITE_TOKEN`. Configure a production-only random `CRON_SECRET` for the daily synthetic lookup or remove the cron entry. The daily worker uses `VERCEL_PROJECT_PRODUCTION_URL`. See the [collection notes](observatory.md).
 
 To operate a separate signer, generate a fresh Ed25519 key and store its 32-byte private seed as 64 hex characters in a sensitive, production-only `TP_SIGNING_SEED`. Pin the matching public key in [the web verifier](../src/trust.ts) and [the CLI verifier](../scripts/verify.py). Keep the existing verification key available for historical reports when rotating. The included dataset is signed against the original release key where present. A fork should keep that key for its upstream fixtures. Without a signing seed, new results are unsigned. The runner never receives signing or Blob credentials in its model subprocess.

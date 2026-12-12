@@ -1,0 +1,102 @@
+.policySheet {
+  scroll-margin-top: 90px;
+  padding: clamp(15px, 3vw, 38px);
+  background: #e1d3ff;
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: 6px 6px;
+  margin: 34px 0 48px;
+  color: #181521;
+}
+.policySheet h2 {
+  margin: 16px 0 10px;
+}
+.policySheet > .rail small,
+.policySheet > .rail a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+}
+.policySheet > p,
+.policySheet > .rail p {
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 70ch;
+  margin: 13px 0;
+}
+.policySheet .pairStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+.policySheet .pairStats div {
+  padding: 20px;
+  border: 2px solid;
+  border-radius: 12px;
+  background: #fffdf5;
+  display: grid;
+  gap: 6px;
+}
+.policySheet .pairStats div + div {
+  background: #cafa6c;
+}
+.pairStats strong {
+  font: 800 clamp(30px, 4.4vw, 54px)/1.15 var(--title);
+  letter-spacing: -0.05em;
+}
+.policySheet .pairGrid {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.studio .policySheet .pairGrid button {
+  color: #171321;
+  font-size: 14px;
+  background: white;
+  border: 2px solid #171321;
+  border-radius: 7px;
+  padding: 8px 12px;
+}
+.studio .policySheet .pairGrid button[aria-pressed="true"] {
+  background: #201b2d;
+  color: white;
+  box-shadow: 2px 2px #c9fb63;
+}
+.trialInspector {
+  background: #fffdf5;
+  padding: clamp(14px, 2.3vw, 28px);
+  border: 2px solid #191621;
+  border-radius: 12px;
+}
+.night .trialInspector {
+  background: #282232;
+  color: #fffdf7;
+}
+.trialInspector summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding: 13px 0;
+}
+.trialRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 11px 0;
+  border-bottom: 1px solid #81798d;
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .policySheet .pairStats {
+    grid-template-columns: 1fr;
+  }
+  .policySheet .pairGrid button {
+    flex: 1 0 40%;
+  }
+  .policySheet .detail {
+    padding: 7px;
+  }
+}

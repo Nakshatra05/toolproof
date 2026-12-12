@@ -32,6 +32,7 @@ import {
 } from "./insights";
 import { audit } from "./diagnostics";
 import { Detail } from "./Results";
+import { Trial } from "./Trial";
 import "./studio.css";
 import "./console.css";
 import "./observatory.css";
@@ -254,6 +255,9 @@ export default function Observatory() {
               <a className="btn small green" href="#archive">
                 Explore runs <ArrowRight size={18} />
               </a>
+              <a className="btn small" href="#policy">
+                Policy trial
+              </a>
               <a className="btn small" href="/observations.json" download>
                 Dataset <ArrowDownToLine size={18} />
               </a>
@@ -422,6 +426,7 @@ export default function Observatory() {
           </div>
         )}
         <Daily />
+        <Trial catalog={catalog} />
         <div className="guide case-feature">
           <small>Trace spotlight · 23</small>
           <h3>One reminder. Two early actions.</h3>

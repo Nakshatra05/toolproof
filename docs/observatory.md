@@ -50,6 +50,23 @@ The verification command accepts an individual hosted JSON report or a CLI array
 
 A Vercel cron invokes `/api/daily` daily in the 22:00 UTC hour. The authenticated call uses the same public order case and default model and records a signed report or an availability error in private Blob storage. The public read endpoint exposes only the last 30 synthetic checks. This daily series stays separate from the fixed benchmark cohort. The first observation appears after the first scheduled run. Deployments without a cron secret or private store should disable this job in vercel.json.
 
+## Paired policy trial
+
+[Open results](https://toolproof-plum.vercel.app/benchmarks#policy) · [Field report](../public/reliability.pdf) · [Full JSON](../public/trial.json)
+
+The trial uses eight selected tasks from the public library with four required-action and four no-call contracts. Each task receives independent sessions in observe then guard order in round one. Round two reverses that order. We matched only on the same task, expected action, tool declarations, model, SDK and round. The guard changes instructions and validates dispatches. Sampling variation and the nonrandom order make causal inference inappropriate.
+
+The default Lightning route returned 18 signed reports in 32 attempts. Service failures interrupted the collection and we resumed from checkpoints. The archive retains 14 HTTP 502 responses. A separate diagnostic saw an upstream quota error. The failures may have different causes. Only six pairs completed in round one and two in round two. Two unmatched reports remain in the archive. The benchmark filters above the trial apply to the original cohort only.
+
+Each policy passed five of eight paired checks. Both let an action through on two of four no-call checks and preserved three of four required actions. The guarded ticket run waited without an intervention. On an ambiguous cancellation, the guard allowed a matching ID despite unresolved intent. On the repeated booking question, the guarded result changed from a lookup to no dispatch. These cases motivate explicit confirmation before consequential actions.
+
+Run the collector from the repository root. It sends synthetic inputs to public inference. A quota response or four consecutive errors pause the collector. Wait for recovery before resuming in the same directory. Export works offline and verifies each available signature.
+
+```sh
+python -m scripts.trial trial-data
+python -m scripts.trial trial-data --export my-trial.json
+```
+
 ## Share the coverage badge
 
 ```md

@@ -1,3 +1,4 @@
+import { Capacity } from "./Capacity";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -286,8 +287,12 @@ export default function Studio() {
           ...a,
           label + t.input.prompt.slice(0, 50) + " — " + error(e),
         ]);
-        if (/quota reached|limit reached|retry in a minute|HTTP 429/i.test(error(e))) {
-          queue(a=>[...a,...tasks.slice(idx+1)]);
+        if (
+          /quota reached|limit reached|retry in a minute|HTTP 429/i.test(
+            error(e),
+          )
+        ) {
+          queue((a) => [...a, ...tasks.slice(idx + 1)]);
           break;
         }
       }
@@ -822,4 +827,3 @@ export default function Studio() {
   );
 }
 import "./console.css";
-import { Capacity } from "./Capacity";
