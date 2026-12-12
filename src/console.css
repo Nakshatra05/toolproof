@@ -150,3 +150,14 @@
     transition: none;
   }
 }
+.studio .plans aside label select {
+  flex: 1;
+  min-width: 74px;
+}
+.studio .plans aside label {
+  overflow-wrap: normal;
+}
+.studio .attempt[open] .player svg,
+.studio .attempt[open] .exports svg {
+  transform: none;
+}

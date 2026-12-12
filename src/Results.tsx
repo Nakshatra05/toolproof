@@ -253,7 +253,7 @@ export function Detail({
   const guard = { ...c, policy: "guard" as const };
   const fix =
     c.policy !== "guard" &&
-    ["multiple_calls", "unexpected_call"].includes(d.verdict);
+    ["multiple_calls", "unexpected_call", "premature_call"].includes(d.verdict);
   const proposal = d.events.some((e) => e.proposed?.length);
   return (
     <div className="detail">
@@ -294,7 +294,7 @@ export function Detail({
       <div className="suggest">
         <h4>
           <ShieldCheck size={19} />
-          {c.policy === "guard" ? "ID guard enabled" : "Dispatch review"}
+          {c.policy === "guard" ? "Dispatch guard enabled" : "Dispatch review"}
         </h4>
         <p>{advice(r)}</p>
         <Findings r={r} history={history} experiment={experiment} busy={busy} />

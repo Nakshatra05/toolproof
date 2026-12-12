@@ -53,6 +53,10 @@ class Studio(unittest.TestCase):
         self.assertTrue(any(len(x.input.context) == 2 for x in s.cases))
 
     def test_guard(self):
+        self.assertIn(
+            "context-only", guard_reason({}, "Remember Snow", [], waiting=True)
+        )
+        self.assertEqual(guard_reason({}, "List rooms", [], waiting=False), "")
         self.assertTrue(
             guard_reason({"ticket_id": "absent"}, "Please close my ticket", [])
         )

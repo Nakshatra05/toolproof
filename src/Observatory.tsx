@@ -7,7 +7,6 @@ import {
   Check,
   Copy,
   Search,
-  ChartNoAxesCombined,
   ChevronDown,
 } from "lucide-react";
 import {
@@ -159,7 +158,9 @@ export default function Observatory() {
   const [model, select] = useState("");
   const [sample, choose] = useState(0);
   const [kind, filter] = useState("all");
-  const [term, search] = useState("");
+  const [term, search] = useState(
+    new URLSearchParams(location.search).get("run") || "",
+  );
   const [error, tell] = useState("");
   const [cap, limit] = useState(12);
   const [copied, copy] = useState("");
@@ -209,6 +210,7 @@ export default function Observatory() {
       match &&
       [
         spec?.label,
+        r?.run,
         spec?.category,
         t.input.prompt,
         r?.verdict,
@@ -545,10 +547,23 @@ export default function Observatory() {
   );
 }
 function Row({ t, label }: { t: Attempt; label: string }) {
-  const [expanded, set] = useState(false);
   const r = t.report;
+  const linked =
+    !!r && new URLSearchParams(location.search).get("run") === r.run;
+  const [expanded, set] = useState(linked);
+  useEffect(() => {
+    if (linked)
+      document
+        .getElementById("selected-run")
+        ?.scrollIntoView({ block: "start" });
+  }, [linked]);
   return (
-    <details className="attempt" onToggle={(e) => set(e.currentTarget.open)}>
+    <details
+      className="attempt"
+      open={expanded}
+      id={linked ? "selected-run" : undefined}
+      onToggle={(e) => set(e.currentTarget.open)}
+    >
       <summary>
         <code>#{String(t.case + 1).padStart(2, "0")}</code>
         <b>{label}</b>
@@ -569,6 +584,11 @@ function Row({ t, label }: { t: Attempt; label: string }) {
         <>
           <div className="rail">
             <small>{new Date(t.started).toLocaleString()}</small>
+            {r && (
+              <a href={"/benchmarks?run=" + encodeURIComponent(r.run)}>
+                Link to trace <ArrowUpRight size={16} />
+              </a>
+            )}
             <a href={"/studio?cases=" + t.case}>
               Retry in Studio <ArrowUpRight size={16} />
             </a>

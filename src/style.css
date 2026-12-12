@@ -450,7 +450,7 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
-details[open] svg {
+details[open] > summary > svg {
   transform: rotate(45deg);
 }
 details p {

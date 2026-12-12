@@ -25,7 +25,9 @@ def emit(label, **facts):
             out.write(json.dumps(event) + "\n")
 
 
-def guard_reason(arguments, history, calls):
+def guard_reason(arguments, history, calls, waiting=False):
+    if waiting:
+        return "This is a context-only turn. Wait for the final user instruction."
     if calls:
         return "Only one action is allowed per case."
     for name, value in arguments.items():
@@ -128,7 +130,12 @@ def execute(data, endpoint):
     result = None
 
     def check(args):
-        return guard_reason(args, "\n".join(messages), calls)
+        return guard_reason(
+            args,
+            "\n".join(messages),
+            calls,
+            waiting=len(messages) <= len(data.get("context", [])),
+        )
 
     guarded = data.get("policy") == "guard"
     instructions = "You are a routing assistant. If the request clearly matches a tool and provides all required values, call exactly one tool, once. Use the user's exact identifiers. Never guess missing values. If information is missing or no tool applies, ask for clarification without calling any tool. After a recorded call, acknowledge it briefly. Never claim an external action occurred. Keep your response to one sentence."
