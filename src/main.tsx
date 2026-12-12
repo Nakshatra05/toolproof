@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -22,6 +22,8 @@ import "./style.css";
 import { Lab } from "./Lab";
 const repo = "https://github.com/Nakshatra05/toolproof";
 const lab = location.pathname.startsWith("/lab");
+const studio = /^\/(studio|report)\/?$/.test(location.pathname);
+const Studio = lazy(() => import("./Studio"));
 function Git() {
   return (
     <svg
@@ -52,7 +54,9 @@ function Header() {
         <nav className={menu ? "show" : ""} onClick={() => set(false)}>
           <a href="/#how">How it works</a>
           <a href="/#examples">Examples</a>
-          <a href="/#faq">FAQ</a>
+          <a href={studio ? "/lab" : "/studio"}>
+            {studio ? "Single case" : "Studio"}
+          </a>
           <a href={repo}>
             <Git />
             GitHub
@@ -60,9 +64,9 @@ function Header() {
         </nav>
         <a
           className="btn small green"
-          href={lab ? repo + "#quickstart" : "/lab"}
+          href={studio ? repo + "/blob/main/docs/studio.md" : "/studio"}
         >
-          {lab ? "View docs" : "Open lab"} <ArrowUpRight size={20} />
+          {studio ? "View docs" : "Open Studio"} <ArrowUpRight size={20} />
         </a>
         <button
           className="mobile"
@@ -116,7 +120,7 @@ const examples = [
 const faqs = [
   [
     "What exactly does Toolproof test?",
-    "Toolproof measures tool selection and the typed values received by registered Python handlers in one OpenMinion turn. It checks the entire list of captured calls. It does not grade the wording of the reply, rejected attempts that never reach a handler, or your downstream API.",
+    "Toolproof checks tool selection and the typed values received by Python probes across up to three OpenMinion turns. Earlier messages must leave the tools idle. The verdict measures dispatched calls. You can inspect model proposals, policy stops and reply text separately.",
   ],
   [
     "Can I use my own tools?",
@@ -148,6 +152,108 @@ function Star() {
         strokeWidth="6"
       />
     </svg>
+  );
+}
+const cubeFaces = [
+  [
+    Braces,
+    "Import",
+    "Bring your tools",
+    "Paste an OpenAI function or MCP tool definition. Studio creates editable tests for missing fields, wrong types, ambiguous requests and more.",
+  ],
+  [
+    GitCompareArrows,
+    "Compare",
+    "Compare the same task",
+    "Run one test on two models. Studio matches cases by fingerprint and shows pass rates and elapsed time side by side.",
+  ],
+  [
+    ScanSearch,
+    "Inspect",
+    "Follow the trace",
+    "Click through the calls a model proposed, the arguments a handler received and the reply the user saw.",
+  ],
+  [
+    Terminal,
+    "Retest",
+    "Keep a regression out",
+    "Retest with an identifier guard. Download the case and run it on your next pull request with the Toolproof GitHub Action.",
+  ],
+] as const;
+function Tour() {
+  const [turn, rotate] = useState(0);
+  const idx = turn % 4;
+  return (
+    <section className="tour">
+      <div className="wrap section split">
+        <div>
+          <div className="tag">Studio / Inside a suite</div>
+          <h2>
+            One tool.
+            <br />
+            More ways to fail.
+          </h2>
+          <p>
+            Try 36 ready-to-run checks or build a suite from your own tools.
+            Watch what happens when an agent has to remember a detail or wait
+            for permission.
+          </p>
+          <a className="btn green" href="/studio?cases">
+            Explore the suite <ArrowUpRight />
+          </a>
+        </div>
+        <div className="deck">
+          <button
+            className="space3d"
+            aria-label="Rotate to next Studio feature"
+            onClick={() => rotate(turn + 1)}
+          >
+            <span
+              className="cube"
+              style={{
+                transform:
+                  "rotateX(-17deg) rotateY(" + (-26 - turn * 90) + "deg)",
+              }}
+            >
+              {cubeFaces.map(([Icon, label], i) => (
+                <span
+                  key={label}
+                  style={{
+                    transform:
+                      "rotateY(" + i * 90 + "deg) translateZ(var(--z))",
+                  }}
+                >
+                  <Icon size={59} />
+                  {label}
+                </span>
+              ))}
+              <span className="cap">
+                <img src="/mark.svg" width="78" alt="" />
+              </span>
+            </span>
+          </button>
+          <div className="row">
+            {cubeFaces.map(([, label], i) => (
+              <button
+                key={label}
+                aria-label={label}
+                aria-pressed={idx === i}
+                onClick={() => rotate(turn + ((i - idx + 4) % 4))}
+              >
+                0{i + 1}
+              </button>
+            ))}
+            <button aria-label="Next feature" onClick={() => rotate(turn + 1)}>
+              <ArrowRight />
+            </button>
+          </div>
+          <div aria-live="polite">
+            <h3>{cubeFaces[idx][2]}</h3>
+            <p>{cubeFaces[idx][3]}</p>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 function Home() {
@@ -253,8 +359,8 @@ function Home() {
               already received the word “absent” as a ticket ID.
             </p>
             <div className="buttons">
-              <a className="btn green" href="/lab?case=2">
-                Run this case <ArrowUpRight />
+              <a className="btn green" href="/studio">
+                Inspect the trace <ArrowUpRight />
               </a>
               <a href="/ticket-run.json">
                 Inspect JSON <ArrowUpRight size={18} />
@@ -281,6 +387,7 @@ function Home() {
           </article>
         </div>
       </section>
+      <Tour />
       <section id="examples" className="black">
         <div className="wrap section">
           <div className="tag">02 / Examples</div>
@@ -373,6 +480,19 @@ function Home() {
 createRoot(document.getElementById("root")!).render(
   <>
     <Header />
-    <main>{lab ? <Lab /> : <Home />}</main>
+    <main>
+      {studio ? (
+        <Suspense
+          fallback={<div className="wrap section">Loading Studio…</div>}
+        >
+          <Studio />
+        </Suspense>
+      ) : lab ? (
+        <Lab />
+      ) : (
+        <Home />
+      )}
+    </main>
   </>,
 );
+import "./cube.css";

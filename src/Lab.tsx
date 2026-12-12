@@ -483,12 +483,12 @@ export function Lab() {
                   const test = Array.isArray(value)
                     ? value[0]?.input
                     : (value.input ?? value);
-                    if (test?.context?.length || test?.policy==="guard") {
-                      warn("Open Studio to import a multi-turn or guarded case.");
-                      scroll();
-                      return;
-                    }
-                    validate(test);
+                  if (test?.context?.length || test?.policy === "guard") {
+                    warn("Open Studio to import a multi-turn or guarded case.");
+                    scroll();
+                    return;
+                  }
+                  validate(test);
                   edit(test);
                 } catch {
                   warn(

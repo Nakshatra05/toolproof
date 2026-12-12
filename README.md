@@ -12,6 +12,21 @@ Toolproof gives agent developers a way to turn incidents like that into repeatab
 
 The probes have no connection to your ticketing system, order database or calendar. You can test cancellation and deletion routing without changing production data.
 
+## [Open Studio](https://toolproof-plum.vercel.app/studio)
+
+Start with the **Recorded** ticket trace. Select **Call** to see the invented identifier. Then choose **Guard & retest**. The hosted [guarded run](docs/guarded-run.json) asked for the reference without dispatching a tool. That single run demonstrates the workflow. Repeat it to measure consistency.
+
+| Goal | Where to start |
+|---|---|
+| Generate regression tests | Paste OpenAI or MCP definitions into **Generate suite**. Review and edit deterministic templates before running. |
+| Exercise wait instructions, conflicting tools and missing fields | Browse [36 curated cases](public/benchmark.json) across six domains. |
+| Check multi-turn behaviour | Try **Remember the order**. A [two-turn trace](docs/continued-run.json) kept the same thread but missed the required call. |
+| Compare model routes | Select two models for one or more cases. Inspect matched fingerprints, elapsed time, expected actions and individual events. |
+| Share evidence | Export JSON, a PDF or a self-contained report link. Links are unsigned and readable by anyone who receives them. |
+| Prevent regressions | Run a suite with the Python CLI or the [reusable GitHub Action](action.yml). |
+
+See the [Studio guide and workflow example](docs/studio.md) for schema limits, scoring, sharing and CI. The [recorded dataset](public/recordings.json) contains selected real runs, separate from browser history. The 36 inputs are test specifications. No completion rate is implied for that corpus.
+
 ## Try a case
 
 1. Open [order lookup](https://toolproof-plum.vercel.app/lab?case=0). Expand the two competing tools to see their definitions.
@@ -112,6 +127,7 @@ Use `null` for zero calls. To require exactly one call, specify an object such a
 | missing_call / unexpected_call | A required handler did not run or a forbidden one ran. |
 | wrong_tool / wrong_arguments | One handler ran and its name or values differed. |
 | multiple_calls | A single-call case reached more than one handler, including duplicates. |
+| premature_call | A handler ran during an earlier context turn. |
 | blocked / unverified | Approval was denied, tool errors were reported or the SDK returned a non-completed state. |
 
 The verdict measures handler dispatch. A correct call can have a poor final answer. A zero-call result indicates no probe recorded a call. It does not establish that the agent understood the request. Proposal names, when available, show native tool calls before SDK validation. Rejected proposals can be absent from the handler trace. Provider failures and empty turns do not receive a passing verdict.
@@ -133,7 +149,8 @@ flowchart LR
   S --> R[Verdict + JSON report]
 ```
 
-- [Web lab](src/Lab.tsx) edits cases, streams events and stores the last 20 reports locally in the browser.
+- [Studio](src/Studio.tsx) manages suites, analysis and retests. [Generation](engine/suites.py) runs via the CLI or `POST /api/generate` without inference.
+- [Web lab](src/Lab.tsx) edits single cases, streams events and stores the last 20 reports locally in the browser.
 - [HTTP layer](api/index.py) exposes `GET /api/health` and `POST /api/run`. Send a case with an optional allowlisted `model`. Request `application/x-ndjson` in the Accept header for events ending with a report or error.
 - [Core](engine/core.py) validates the case, withholds the expectation from the subprocess, enforces a deadline, and computes a SHA-256 fingerprint of the canonical case. The fingerprint includes the expectation and excludes the model. It identifies inputs and is not a signature.
 - [Worker](engine/worker.py) builds strict signatures without evaluating user code. It registers prefixed `probe_` functions with `openminion.tool`, starts a unique session, denies approvals and calls `Agent.run` with no forced tool.

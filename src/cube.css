@@ -1,0 +1,121 @@
+.tour {
+  background: #e6d9ff;
+  border-top: var(--line);
+}
+.tour .split {
+  align-items: center;
+}
+.deck {
+  padding: 8px 28px 26px;
+  border: var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(#382d4b40 1px, transparent 1px) 0 0/17px 17px,
+    var(--paper);
+  box-shadow: 7px 7px;
+}
+.deck .row {
+  justify-content: center;
+  margin: 10px 0 23px;
+}
+.deck .row button {
+  background: white;
+  width: 44px;
+  height: 39px;
+  border: 2px solid;
+  border-radius: 6px;
+  justify-content: center;
+  font: 500 15px var(--mono);
+  box-shadow: 2px 2px;
+}
+.deck .row button[aria-pressed="true"] {
+  background: var(--green);
+}
+.deck .row button:hover {
+  background: var(--violet);
+}
+.deck p {
+  font-size: 16px;
+  margin: 10px 0 0;
+  min-height: 80px;
+}
+.space3d {
+  --z: 83px;
+  position: relative;
+  perspective: 900px;
+  justify-content: center;
+  height: 284px;
+  width: 100%;
+  isolation: isolate;
+}
+.space3d:before {
+  content: "";
+  position: absolute;
+  top: 85%;
+  width: 210px;
+  height: 21px;
+  border-radius: 50%;
+  background: #25163930;
+  filter: blur(4px);
+}
+.cube {
+  transform-style: preserve-3d;
+  width: calc(2 * var(--z));
+  height: calc(2 * var(--z));
+  transition: transform 0.77s cubic-bezier(0.23, 0.86, 0.22, 1.14);
+  animation: hovercube 4s ease-in-out infinite;
+}
+.cube > span {
+  backface-visibility: hidden;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 800 27px var(--title);
+  letter-spacing: -0.04em;
+  background: var(--violet);
+  border: 3px solid;
+}
+.cube > span:nth-child(2) {
+  background: var(--green);
+}
+.cube > span:nth-child(3) {
+  background: #ffb39a;
+}
+.cube > span:nth-child(4) {
+  background: #90cdff;
+}
+.cube .cap {
+  background: white;
+  transform: rotateX(90deg) translateZ(var(--z));
+}
+@keyframes hovercube {
+  0%,
+  100% {
+    translate: 0 3px;
+  }
+  50% {
+    translate: 0 -9px;
+  }
+}
+@media (max-width: 650px) {
+  .deck {
+    padding: 8px 17px 20px;
+  }
+  .space3d {
+    --z: 72px;
+    height: 250px;
+  }
+  .cube > span {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cube {
+    animation: none;
+    transition: none;
+  }
+}

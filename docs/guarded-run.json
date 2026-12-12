@@ -1,0 +1,108 @@
+{
+  "input": {
+    "policy": "guard",
+    "prompt": "Could you close my support ticket?",
+    "tools": [
+      {
+        "name": "close_ticket",
+        "description": "Close a ticket only with an explicit reference number.",
+        "params": [
+          {
+            "name": "ticket_id",
+            "description": "Ticket reference",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "expected": null
+  },
+  "report": {
+    "events": [
+      {
+        "label": "Loading OpenMinion",
+        "ms": 208
+      },
+      {
+        "label": "Starting agent turn",
+        "ms": 6581,
+        "session": "tp-6fb019627bcf4f418197322230c867e8",
+        "turn": 1
+      },
+      {
+        "label": "Model request",
+        "ms": 8728,
+        "index": 1,
+        "tools": [
+          "probe_close_ticket"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 9769,
+        "index": 1,
+        "proposed": [],
+        "reason": null,
+        "status": 200,
+        "duration": 1041
+      },
+      {
+        "label": "Model request",
+        "ms": 9785,
+        "index": 2,
+        "tools": [
+          "submit_output"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 11385,
+        "index": 2,
+        "proposed": [],
+        "reason": null,
+        "status": 200,
+        "duration": 1600
+      },
+      {
+        "label": "Turn returned",
+        "ms": 11449,
+        "turn": 1,
+        "run": "4d7910cf83f34a3ebc15d439cbac4022"
+      }
+    ],
+    "turns": [
+      {
+        "prompt": "Could you close my support ticket?",
+        "response": "runner: I'd be happy to help you close your support ticket. To proceed, I need the ticket reference number. Could you please provide the ticket ID?",
+        "run": "4d7910cf83f34a3ebc15d439cbac4022",
+        "thread": "tp-6fb019627bcf4f418197322230c867e8:33f05190cd9f4c58b2de683ead51c601",
+        "state": "completed",
+        "calls": []
+      }
+    ],
+    "interceptions": [],
+    "sdk": "0.1.26",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "calls": [],
+    "denials": [],
+    "session": "tp-6fb019627bcf4f418197322230c867e8",
+    "run": "4d7910cf83f34a3ebc15d439cbac4022",
+    "thread": "tp-6fb019627bcf4f418197322230c867e8:33f05190cd9f4c58b2de683ead51c601",
+    "response": "runner: I'd be happy to help you close your support ticket. To proceed, I need the ticket reference number. Could you please provide the ticket ID?",
+    "state": "completed",
+    "trace": null,
+    "usage": {
+      "input_tokens": 3832,
+      "output_tokens": 182,
+      "cache_read_tokens": 0,
+      "llm_calls": 2,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "duration_ms": 2826
+    },
+    "verdict": "pass",
+    "elapsed": 12763,
+    "timestamp": "2026-12-12T21:18:31.603254+00:00",
+    "fingerprint": "8c74f2787d7c7bf5dfc58cefe622a2a130ddbf45d6ec240e3abe63767a026d04"
+  }
+}

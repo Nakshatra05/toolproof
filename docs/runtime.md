@@ -1,6 +1,21 @@
 # OpenMinion runtime field notes
 
-Tested with the published openminion 0.1.26 package on Python 3.12. Local observations used Windows. Hosted observations used a Vercel Python function. The model for the saved runs was nvidia/nemotron-3.5-lightning:free via Kilo. No Cortensor Portal or Gemma4 access is claimed.
+Tested with openminion 0.1.26 on Python 3.12. Local observations used Windows. Hosted observations used a Vercel Python function. The primary model was nvidia/nemotron-3.5-lightning:free via Kilo. The [recorded set](../public/recordings.json) also includes local Nemotron Ultra and Super VL runs. No Cortensor Portal or Gemma4 access is claimed.
+
+## Reproducing the continuation finding
+
+Run `python -m toolproof public/benchmark.json --limit 4 --hosted --out evidence.json` or select only **Remember the order** in [Studio](https://toolproof-plum.vercel.app/studio?cases). The first message provides TK-2048 and requests no action. The second asks for the status of that order. Both turns use the same Agent. The second receives the first thread ID and resume=True.
+
+| Environment | Final run prefix | Time | Observed |
+|---|---|---:|---|
+| [Local](../public/recordings.json) | 3bcd43d7 | 14.86 s | Same thread, new run, no call |
+| [Hosted](continued-run.json) | 54de3116 | 15.58 s | Same thread, new run, no call |
+
+In both samples the first turn acknowledged the order. The second requested the task conditions again and returned a completed state. [Supplying the ID directly](production-run.json) reached the handler in a separate single-turn run. This establishes a reproducible symptom, with model output and task validation still possible contributors. A structured continuation event reporting whether context was loaded and whether validation rejected a task update would help distinguish them. The fixture in [test_runtime.py](../tests/test_runtime.py) checks thread continuity, independent run IDs and early dispatch scoring.
+
+## Identifier and permission boundaries
+
+The original [ticket run](../public/ticket-run.json) dispatched the placeholder. The [guarded hosted retry](guarded-run.json) requested clarification without a call in 12.76 seconds. No interception fired on that sample. The policy also changed the instructions and the model sampled a new answer. The local integration test supplies a concrete proposed ID absent from the user messages, verifies an interception, and verifies an empty dispatch list. Wait, withdrawal and confirmation cases test user instructions. The worker always denies any SDK approval request. No external write permissions were granted.
 
 ## Building blocks tested
 
