@@ -166,7 +166,9 @@ export function advice(r: Run) {
       ? "The guard stopped a proposed action. The dispatch contract passed, but the model still tried to act."
       : "The dispatch matched this case. Repeat it to check consistency across fresh sessions.";
   if (v === "unexpected_call")
-    return "An action ran when the agent should have waited. Try the ID guard. It rejects unquoted string identifiers missing from user messages and stops second actions.";
+    return r.input.policy === "guard"
+      ? "The guard allowed this call. Check whether the user authorized the action. A literal ID alone cannot prove consent."
+      : "An action ran when the agent should have waited. Try the ID guard. It rejects string IDs missing from user messages and stops second actions.";
   if (v === "multiple_calls")
     return "More than one action ran. Retest with the single-action guard and check for intercepted retries.";
   if (v === "premature_call")

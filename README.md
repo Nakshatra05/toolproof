@@ -14,6 +14,8 @@ The probes have no connection to your ticketing system, order database or calend
 
 ## [Open Studio](https://toolproof-plum.vercel.app/studio)
 
+[Watch the narrated investigation (2 min 04 s)](https://toolproof-plum.vercel.app/studio.mp4) · Recorded events from actual runs with shortened waits, synthetic narration and a CLI comparison.
+
 Start with the **Recorded** ticket trace. Select **Call** to see the invented identifier. Then choose **Guard & retest**. The hosted [guarded run](docs/guarded-run.json) asked for the reference without dispatching a tool. That single run demonstrates the workflow. Repeat it to measure consistency.
 
 | Goal | Where to start |

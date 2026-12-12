@@ -55,7 +55,8 @@ def gateway(emit):
     os.environ["TP_KEY"] = token
     count = 0
     with httpx.Client(
-        timeout=25, headers={"Authorization": f"Bearer {upstream}"}
+        timeout=14 if os.getenv("TP_MODEL", "").endswith("super-vl:free") else 25,
+        headers={"Authorization": f"Bearer {upstream}"},
     ) as client:
 
         class Gateway(BaseHTTPRequestHandler):

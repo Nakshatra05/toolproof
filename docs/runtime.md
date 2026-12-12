@@ -21,10 +21,10 @@ The original [ticket run](../public/ticket-run.json) dispatched the placeholder.
 
 | Block | Exercise | Observation |
 |---|---|---|
-| Agent and model | One Agent.run per case with provider configuration, an instruction and a deadline | The SDK made multiple model requests per application turn. |
+| Agent and model | One Agent.run per user message with provider configuration, instructions and a shared deadline | The SDK made multiple model requests per application turn. |
 | Typed tools | Generate Python signatures, register read-only tools, let the model choose | The order handler received the exact ID. A string field also accepted a placeholder ticket ID. |
 | Permissions | Mark probes read-only and deny approval callbacks | Read-only handlers ran without approval prompts. The saved live cases contain no denials. The blocked verdict has separate unit coverage. |
-| Sessions | Run a clean subprocess and unique session per case with memory off | Run, thread and session IDs remained distinct across repetitions. Cross-session memory and resumption were deliberately excluded. |
+| Sessions | Run a clean subprocess and unique session per case with persistent memory off | IDs were distinct across repetitions. Follow-ups resumed the same thread with unique run IDs. |
 | Diagnostics | Compare handler events, model requests, elapsed time, SDK statistics and reply | Runtime completion, handler success and answer verification are distinct signals. |
 | Fault handling | Exercise two providers, bounded deadlines and invalid inputs | Some provider calls timed out. A Windows venv launcher could outlive a timed-out wrapper. The runner now invokes the base interpreter on Windows with explicit package paths. |
 

@@ -366,6 +366,7 @@ export default function Studio() {
                     }
                   />
                   Nemotron {short(m)}
+                  {m.includes("super-vl") ? " · slower, limited capacity" : ""}
                 </label>
               ))}
               <button
@@ -382,7 +383,8 @@ export default function Studio() {
                   )
                 }
               >
-                <Play size={16} /> Run {selected.length * models.length} checks
+                <Play size={16} /> Run {selected.length * models.length}{" "}
+                {selected.length * models.length === 1 ? "check" : "checks"}
               </button>
               <p>
                 Sequential, up to 140 seconds each. Free routes can time out.
