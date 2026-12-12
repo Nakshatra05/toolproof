@@ -479,27 +479,27 @@ function Home() {
             Ship the fix.
           </h2>
           <p>
-            Save a failing case as JSON. Run it again from your terminal with a
-            local model or an OpenAI-compatible endpoint. Make an unexpected
-            call fail your build.
+            Import an OpenMinion agent into Python. Test its routing with
+            read-only probes, save a baseline and catch regressions in GitHub
+            Actions.
           </p>
-          <a href={repo + "#quickstart"} className="btn purple">
-            Read the docs <ArrowUpRight />
+          <a href={repo + "/blob/main/docs/sdk.md"} className="btn purple">
+            Python SDK <ArrowUpRight />
           </a>
         </div>
         <div className="paper terminal">
           <div>
             <i />
             <i />
-            <i /> <span>toolproof / CLI</span>
+            <i /> <span>toolproof / Python</span>
           </div>
           <pre>
-            <span># Install the runner</span>
-            {"\n"}pip install -r requirements.txt{"\n\n"}
-            <span># Run the order case</span>
-            {"\n"}python -m toolproof public/order.json --hosted{"\n\n"}
-            <span># Process exit codes</span>
-            {"\n"}0 Passed{"\n"}1 Mismatch{"\n"}2 Runtime or input error
+            <span># Set TP_URL to a trusted endpoint</span>
+            {"\n"}from toolproof import evaluate{"\n"}from my_app import agent
+            {"\n\n"}
+            <span># Replace business tools with probes</span>
+            {"\n"}report = evaluate(agent, "suite.json"){"\n"}
+            report.save("candidate.json"){"\n"}report.assert_passed()
           </pre>
         </div>
       </section>

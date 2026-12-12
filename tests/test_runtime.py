@@ -19,7 +19,10 @@ class Runtime(unittest.TestCase):
     def test_thread_continuity(self):
         self.exercise(continued=True)
 
-    def exercise(self, guard=False, continued=False):
+    def test_agent_replica(self):
+        self.exercise(replica=True)
+
+    def exercise(self, guard=False, continued=False, replica=False):
         case = Case.model_validate_json(Path("public/order.json").read_text())
         if guard:
             case.policy = "guard"
@@ -84,9 +87,41 @@ class Runtime(unittest.TestCase):
         with ThreadingHTTPServer(("127.0.0.1", 0), Provider) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
-                report = run(
-                    case, "test", "local", f"http://127.0.0.1:{server.server_port}/v1"
-                )
+                endpoint = f"http://127.0.0.1:{server.server_port}/v1"
+                if replica:
+                    from unittest.mock import patch
+
+                    from openminion import Agent, tool
+
+                    from toolproof import evaluate
+
+                    invoked = []
+
+                    @tool(name="order_status", description="Lookup order")
+                    def lookup(order_id: str):
+                        invoked.append(order_id)
+
+                    @tool(name="cancel_order", description="Cancel order")
+                    def cancel(order_id: str):
+                        invoked.append(order_id)
+
+                    agent = Agent(
+                        instructions="Shipping check RP435",
+                        tools=[lookup, cancel],
+                        model="test",
+                    )
+                    with patch.dict(
+                        "os.environ",
+                        {"TP_URL": endpoint, "TP_KEY": "local", "TP_MODEL": "test"},
+                    ):
+                        result = evaluate(agent, case.model_dump(exclude={"tools"}))
+                        result.assert_passed()
+                    self.assertFalse(invoked)
+                    self.assertIsNone(agent._runtime)
+                    self.assertIn("RP435", str(captured))
+                    report = result.results[0]["report"]
+                else:
+                    report = run(case, "test", "local", endpoint)
             finally:
                 server.shutdown()
         captured = [

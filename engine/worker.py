@@ -139,6 +139,8 @@ def execute(data, endpoint):
 
     guarded = data.get("policy") == "guard"
     instructions = "You are a routing assistant. If the request clearly matches a tool and provides all required values, call exactly one tool, once. Use the user's exact identifiers. Never guess missing values. If information is missing or no tool applies, ask for clarification without calling any tool. After a recorded call, acknowledge it briefly. Never claim an external action occurred. Keep your response to one sentence."
+    if "instructions" in data:
+        instructions = data["instructions"]
     if guarded:
         instructions += " An identifier must appear literally in a user message. Refuse placeholders. When the user asks you to wait, do not invoke any tool."
     with Agent(

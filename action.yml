@@ -7,6 +7,12 @@ inputs:
   limit:
     description: Maximum number of cases
     default: "1"
+  baseline:
+    description: Optional workspace-relative JSON report to check for regressions
+    required: false
+  repeat:
+    description: Repetitions per contract
+    default: "1"
 outputs:
   report:
     description: Results JSON path on the runner
@@ -23,6 +29,8 @@ runs:
       env:
         TP_INPUT: ${{ inputs.path }}
         TP_LIMIT: ${{ inputs.limit }}
+        TP_BASELINE: ${{ inputs.baseline }}
+        TP_REPEAT: ${{ inputs.repeat }}
       run: |
         set -euo pipefail
         input=$(realpath -e -- "$GITHUB_WORKSPACE/$TP_INPUT")
@@ -34,4 +42,10 @@ runs:
         token=$(python -c "import secrets; print(secrets.token_hex(32))")
         echo "::stop-commands::$token"
         trap 'echo "::$token::"' EXIT
-        "$folder/env/bin/python" -m toolproof "$input" --hosted --limit "$TP_LIMIT" --out "$folder/report.json"
+        args=()
+        if [[ -n "$TP_BASELINE" ]]; then
+          prior=$(realpath -e -- "$GITHUB_WORKSPACE/$TP_BASELINE")
+          [[ "$prior" == "$GITHUB_WORKSPACE/"* && -f "$prior" && "$prior" == *.json ]]
+          args+=(--baseline "$prior" --summary "$GITHUB_STEP_SUMMARY")
+        fi
+        "$folder/env/bin/python" -m toolproof "$input" --hosted --repeat "$TP_REPEAT" --limit "$TP_LIMIT" --out "$folder/report.json" "${args[@]}"

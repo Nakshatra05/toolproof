@@ -9,12 +9,26 @@ from pathlib import Path
 import httpx
 
 from engine.core import MODELS, Case, RunError, run
+from engine.evaluation import Evaluation, agent_tools, compare, evaluate
 from engine.suites import Suite, generate
+
+__all__ = ["evaluate", "compare", "Evaluation", "agent_tools"]
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("case", type=Path)
+    p.add_argument(
+        "--baseline",
+        type=Path,
+        help="Compare completed results with a previous report array",
+    )
+    p.add_argument(
+        "--compare-only",
+        action="store_true",
+        help="Use a saved report array as candidate. No inference.",
+    )
+    p.add_argument("--summary", type=Path, help="Write a Markdown comparison")
     p.add_argument("--limit", type=int, choices=range(1, 81), metavar="N")
     p.add_argument(
         "--generate",
@@ -32,6 +46,22 @@ def main():
     args = p.parse_args()
     try:
         raw = json.loads(args.case.read_bytes())
+        if (args.compare_only or args.summary) and not args.baseline:
+            p.error("--baseline required")
+        if args.baseline and args.generate:
+            p.error("Cannot compare during generation")
+        baseline = json.loads(args.baseline.read_bytes()) if args.baseline else None
+
+        def gate(candidate):
+            changes = compare(baseline, candidate)
+            summary = changes.markdown()
+            print(summary)
+            if args.summary:
+                args.summary.write_text(summary, encoding="utf-8")
+            return int(bool(changes.regressions))
+
+        if args.compare_only:
+            return gate(raw)
         if args.generate:
             if not args.out:
                 p.error("--generate requires --out")
@@ -80,6 +110,8 @@ def main():
         print(
             f"{sum(r['report']['verdict'] == 'pass' for r in results)}/{len(results)} passed"
         )
+        if args.baseline:
+            return gate(results)
         return int(any(r["report"]["verdict"] != "pass" for r in results))
     except (OSError, ValueError, RecursionError, RunError, httpx.HTTPError) as e:
         print(f"Error: {e}", file=sys.stderr)

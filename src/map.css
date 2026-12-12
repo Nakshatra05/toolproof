@@ -1,0 +1,106 @@
+.studio .tracks {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: start;
+}
+.studio .axis {
+  padding-top: 2px;
+  display: grid;
+  color: #c0bccc;
+  font: 700 12px/44px var(--title);
+}
+.studio .axis [data-lit="true"] {
+  color: #cdff6d;
+}
+.studio .trackScroll {
+  overflow-x: auto;
+  scrollbar-color: #9283b5 #282432;
+  scrollbar-width: thin;
+}
+.studio .trackCanvas {
+  position: relative;
+  height: 180px;
+}
+.studio .trackCanvas > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform: none !important;
+}
+.studio .trackCanvas button.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-width: 0;
+  width: 29px;
+  height: 29px;
+  font: 800 11px/1 monospace;
+  border-radius: 50%;
+  border: 2px solid #191520;
+  transform: translate(-50%, -50%);
+  color: #191520;
+  background: #f9f7ec;
+  box-shadow: none;
+}
+.studio .trackCanvas button.lane1 {
+  background: #c6afff;
+}
+.studio .trackCanvas button.lane2 {
+  background: #ff9976;
+}
+.studio .trackCanvas button.lane3 {
+  background: #d4fc6b;
+  border-radius: 7px;
+}
+.studio
+  .trackCanvas
+  button.pin:is([aria-pressed="true"], :hover, :focus-visible) {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.studio .trackCanvas button.pin[aria-pressed="true"] {
+  box-shadow: 0 0 22px #d3ff7180;
+}
+.mapFocus {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  background: #322e40;
+  margin: 12px 0 17px;
+  border-radius: 8px;
+  font: 13px/1.5 monospace;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.mapFocus span {
+  max-height: 7.5em;
+  overflow: auto;
+  flex: 1;
+  white-space: pre-wrap;
+}
+.mapFocus strong {
+  color: #c9fb63;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .litPath {
+    stroke-dasharray: 6 5;
+    animation: traceWalk 1s linear infinite;
+  }
+}
+@keyframes traceWalk {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+@media (max-width: 490px) {
+  .mapFocus {
+    display: grid;
+    gap: 3px;
+  }
+  .studio .tracks {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+}

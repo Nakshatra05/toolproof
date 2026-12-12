@@ -324,43 +324,46 @@ export function Detail({
         <small>{d.events.length} events</small>
       </h4>
       <Replay run={r} index={node} seek={setNode} />
-      <div className="flow">
-        {d.events.map((e, i) => (
-          <button
-            key={i}
-            aria-pressed={i === node}
-            onClick={() => setNode(i)}
-            className={e.call ? "hit" : ""}
-          >
-            <span>{i + 1}</span>
-            {e.label
-              .replace("Model ", "")
-              .replace("Loading OpenMinion", "SDK")
-              .replace("Starting agent turn", "Turn " + (e.turn || 1))
-              .replace("Turn returned", "Return")
-              .replace("Call captured", "Call")}
-            {e.index ? " " + e.index : ""}
-          </button>
-        ))}
-      </div>
-      {event && (
-        <div className="payload">
-          <b>
-            {event.label} · +{event.ms} ms
-          </b>
-          <pre>
-            {JSON.stringify(
-              Object.fromEntries(
-                Object.entries(event).filter(
-                  ([k]) => !["label", "ms"].includes(k),
-                ),
-              ),
-              null,
-              2,
-            )}
-          </pre>
+      <details>
+        <summary>All events and raw payload</summary>
+        <div className="flow">
+          {d.events.map((e, i) => (
+            <button
+              key={i}
+              aria-pressed={i === node}
+              onClick={() => setNode(i)}
+              className={e.call ? "hit" : ""}
+            >
+              <span>{i + 1}</span>
+              {e.label
+                .replace("Model ", "")
+                .replace("Loading OpenMinion", "SDK")
+                .replace("Starting agent turn", "Turn " + (e.turn || 1))
+                .replace("Turn returned", "Return")
+                .replace("Call captured", "Call")}
+              {e.index ? " " + e.index : ""}
+            </button>
+          ))}
         </div>
-      )}
+        {event && (
+          <div className="payload">
+            <b>
+              {event.label} · +{event.ms} ms
+            </b>
+            <pre>
+              {JSON.stringify(
+                Object.fromEntries(
+                  Object.entries(event).filter(
+                    ([k]) => !["label", "ms"].includes(k),
+                  ),
+                ),
+                null,
+                2,
+              )}
+            </pre>
+          </div>
+        )}
+      </details>
       <details>
         <summary>
           <Fingerprint size={17} /> Runtime evidence

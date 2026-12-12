@@ -12,6 +12,7 @@
     }
   },
   "rewrites": [
+    { "source": "/api/capacity", "destination": "/api/meter" },
     { "source": "/api/daily", "destination": "/api/pulse" },
     { "source": "/dashboard", "destination": "/index.html" },
     { "source": "/benchmarks", "destination": "/index.html" },

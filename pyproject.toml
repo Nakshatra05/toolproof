@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolproof-openminion"
+version = "4.0.0"
+requires-python = ">=3.12"
+description = "Isolated tool routing checks and release comparisons for OpenMinion"
+readme = "README.md"
+dependencies = ["openminion==0.1.26","httpx>=0.28,<0.30","pydantic>=2.11,<3"]
+
+[project.scripts]
+toolproof = "toolproof:main"
+
+[tool.setuptools]
+py-modules = ["toolproof"]
+packages = ["engine"]

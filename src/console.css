@@ -161,3 +161,21 @@
 .studio .attempt[open] .exports svg {
   transform: none;
 }
+.studio .capacity {
+  margin: 14px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.studio .capacity summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 800;
+}
+.studio .capacity summary span {
+  font: 13px monospace;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

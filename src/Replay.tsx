@@ -1,15 +1,6 @@
+import { ExecutionMap } from "./ExecutionMap";
 import { useState, useEffect } from "react";
-import {
-  Play,
-  Pause,
-  SkipBack,
-  StepForward,
-  Braces,
-  BrainCircuit,
-  ShieldCheck,
-  MessageCircle,
-  LockKeyhole,
-} from "lucide-react";
+import { Play, Pause, SkipBack, StepForward, LockKeyhole } from "lucide-react";
 import { verify } from "./trust";
 import { audit, comparePolicies } from "./diagnostics";
 import { avg, pct, seconds, type Run } from "./records";
@@ -118,37 +109,16 @@ export function Replay({
     return () => clearTimeout(t);
   }, [playing, speed, index, events, current, seek]);
   if (!current) return null;
-  const stage =
-    current.label === "Turn returned"
-      ? 3
-      : current.call
-        ? 2
-        : current.label.startsWith("Model") || current.label.includes("Gateway")
-          ? 1
-          : 0;
-  const blocked = current.label === "Policy stopped dispatch";
   return (
     <div className="player">
-      <div className="route3d">
-        {(
-          [
-            ["Input", Braces],
-            ["Model", BrainCircuit],
-            [blocked ? "Stopped" : "Probe", ShieldCheck],
-            ["Reply", MessageCircle],
-          ] as const
-        ).map(([label, Icon], i) => (
-          <div
-            key={label}
-            className={i === stage ? "current " + (blocked ? "halt" : "") : ""}
-          >
-            <div>
-              <Icon />
-            </div>
-            <small>{label}</small>
-          </div>
-        ))}
-      </div>
+      <ExecutionMap
+        run={r}
+        index={index}
+        seek={(n) => {
+          set(false);
+          seek(n);
+        }}
+      />
       <div className="rail">
         <b>
           {index + 1}/{events.length} · {current.label}

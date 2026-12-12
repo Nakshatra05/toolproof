@@ -132,7 +132,15 @@ class RunError(Exception):
     pass
 
 
-def run(case, model, key, url="https://ai-gateway.kilo.ai/api/v1", progress=""):
+def run(
+    case,
+    model,
+    key,
+    url="https://ai-gateway.kilo.ai/api/v1",
+    progress="",
+    *,
+    instructions=None,
+):
     start = time.monotonic()
     paths = [
         str(Path(__file__).resolve().parents[1]),
@@ -179,12 +187,15 @@ def run(case, model, key, url="https://ai-gateway.kilo.ai/api/v1", progress=""):
                 if os.name == "nt"
                 else sys.executable
             )
+            payload = case.model_dump(exclude={"expected"})
+            if instructions is not None:
+                payload["instructions"] = instructions
             completed = subprocess.run(
                 [executable, "-m", "engine.worker"],
                 cwd=root,
                 check=False,
                 env=env,
-                input=case.model_dump_json(exclude={"expected"}),
+                input=json.dumps(payload),
                 text=True,
                 encoding="utf-8",
                 timeout=139 if os.environ.get("VERCEL") else 210,

@@ -9,3 +9,6 @@ __pycache__/
 .ruff_cache/
 *.log
 .DS_Store
+build/
+*.egg-info/
+shipping-report.json

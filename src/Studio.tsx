@@ -104,6 +104,9 @@ export default function Studio() {
   const [msg, tell] = useState("");
   const [status, tick] = useState("");
   const [failures, failed] = useState<string[]>([]);
+  const [retryQueue, queue] = useState<
+    { input: Input; model: string; prior?: Run }[]
+  >([]);
   const [busy, lock] = useState(false);
   const [prior, setPrior] = useState<Record<string, Run>>({});
   const dialog = useRef<HTMLDialogElement>(null);
@@ -256,6 +259,7 @@ export default function Studio() {
     stop.current = false;
     tell("");
     failed([]);
+    queue([]);
     let done = 0,
       errors = 0;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -277,10 +281,15 @@ export default function Studio() {
         done++;
       } catch (e) {
         errors++;
+        queue((a) => [...a, t]);
         failed((a) => [
           ...a,
           label + t.input.prompt.slice(0, 50) + " — " + error(e),
         ]);
+        if (/quota reached|limit reached|retry in a minute|HTTP 429/i.test(error(e))) {
+          queue(a=>[...a,...tasks.slice(idx+1)]);
+          break;
+        }
       }
     }
     tick("");
@@ -338,6 +347,7 @@ export default function Studio() {
           </button>
         </div>
       </div>
+      <Capacity />
       <div className="guidebar">
         {investigation ? (
           <a href="/studio">
@@ -431,6 +441,12 @@ export default function Studio() {
         <p role="status" className="note">
           {msg}
         </p>
+      )}
+      {retryQueue.length > 0 && !busy && (
+        <button className="btn purple" onClick={() => run(retryQueue)}>
+          Retry {retryQueue.length} unfinished{" "}
+          {retryQueue.length === 1 ? "check" : "checks"}
+        </button>
       )}
       {failures.map((x, i) => (
         <p key={i} className="note bad">
@@ -806,3 +822,4 @@ export default function Studio() {
   );
 }
 import "./console.css";
+import { Capacity } from "./Capacity";

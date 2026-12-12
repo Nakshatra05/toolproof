@@ -96,6 +96,7 @@ export const record = z.object({
     thread: text.nullish(),
     trace: text.nullish(),
     fingerprint: text,
+    instructions_sha256: text.optional(),
     signature: text.regex(/^[a-f0-9]{128}$/).optional(),
     elapsed: z.number().nonnegative(),
     timestamp: text,

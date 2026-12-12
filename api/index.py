@@ -16,6 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
 
+from engine.capacity import measure
 from engine.core import MODELS, Case, RunError, run
 from engine.gateway import VERCEL_URL
 from engine.receipts import sign
@@ -38,6 +39,8 @@ def available():
 
 
 def run_message(exc):
+    if "HTTP 429" in str(exc):
+        return "Provider quota reached (HTTP 429). Pause live runs and retry later or use your own endpoint with the CLI."
     if "HTTP 403" in str(exc) or "HTTP 401" in str(exc):
         return "This model route is unavailable. Use the default Kilo route or contact the operator."
     return f"{exc}. Please retry shortly."
@@ -68,11 +71,20 @@ async def check_free():
         return False
 
 
+def tracked(case, model, key, url, progress=""):
+    result = None
+    try:
+        result = run(case, model, key, url, progress=progress)
+        return result
+    finally:
+        measure(model=model, report=result)
+
+
 async def stream(case, model, key, url):
     # The worker owns its slot and directory even if the browser disconnects.
     scratch = tempfile.TemporaryDirectory(prefix="tp-events-")
     path = Path(scratch.name, "events")
-    task = pool.submit(run, case, model, key, url, progress=str(path))
+    task = pool.submit(tracked, case, model, key, url, progress=str(path))
     seen = 0
 
     def release(_):
@@ -163,6 +175,15 @@ async def evaluate(request: Request):
     )
     if not admit(ip):
         raise HTTPException(429, "Retry in a minute.")
+    capacity = await run_in_threadpool(measure, ip=ip)
+    if capacity == 429:
+        raise HTTPException(
+            429,
+            "Shared runner limit reached. Retry in a minute.",
+            headers={"Retry-After": "60"},
+        )
+    if capacity != 204:
+        raise HTTPException(503, "Cannot check shared runner capacity. Retry shortly.")
     if model == VERCEL_MODEL:
         if not await check_free():
             raise HTTPException(
@@ -178,8 +199,8 @@ async def evaluate(request: Request):
             headers={"Cache-Control": "no-store"},
         )
     try:
-        return sign(case, await run_in_threadpool(run, case, model, key, url))
+        return sign(case, await run_in_threadpool(tracked, case, model, key, url))
     except RunError as exc:
-        raise HTTPException(502, run_message(exc))
+        raise HTTPException(429 if "HTTP 429" in str(exc) else 502, run_message(exc))
     finally:
         slots.release()
