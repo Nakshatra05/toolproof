@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-MODELS = ["meta/muse-ember-1.1", "nvidia/nemotron-3.5-lightning-free"]
+MODELS = ["nvidia/nemotron-3.5-lightning:free", "recursive/flint-v1.1:free"]
 
 
 class Strict(BaseModel):
@@ -112,7 +112,7 @@ class RunError(Exception):
     pass
 
 
-def run(case, model, key, url="https://ai-gateway.vercel.sh/v1"):
+def run(case, model, key, url="https://ai-gateway.kilo.ai/api/v1"):
     start = time.monotonic()
     paths = [
         str(Path(__file__).resolve().parents[1]),

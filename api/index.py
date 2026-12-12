@@ -1,6 +1,5 @@
 """Small HTTP surface. Only server-selected providers can receive credentials."""
 
-import os
 from collections import defaultdict, deque
 from threading import Lock, BoundedSemaphore
 from time import monotonic
@@ -60,11 +59,7 @@ async def evaluate(request: Request):
         raise HTTPException(400, "Malformed JSON")
     if model not in MODELS:
         raise HTTPException(400, "Choose an available model")
-    key = os.getenv("AI_GATEWAY_API_KEY") or os.getenv("VERCEL_OIDC_TOKEN")
-    if os.getenv("VERCEL") == "1":
-        key = request.headers.get("x-vercel-oidc-token") or key
-    if not key:
-        raise HTTPException(503, "Connect Vercel AI Gateway to enable model runs.")
+    key = "anonymous"  # Kilo free routes only. No visitor credentials.
     ip = request.headers.get("x-vercel-forwarded-for") or (
         request.client.host if request.client else "unknown"
     )

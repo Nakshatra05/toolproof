@@ -35,7 +35,7 @@ type Report = {
   denials: string[];
 };
 type Entry = { input: Case; report: Report };
-const models = ["meta/muse-ember-1.1", "nvidia/nemotron-3.5-lightning-free"];
+const models = ["nvidia/nemotron-3.5-lightning:free", "recursive/flint-v1.1:free"];
 const types = ["string", "integer", "number", "boolean"];
 const param = (name: string, description = "", type = "string") => ({
   name,
@@ -673,7 +673,7 @@ export function Lab() {
             </button>
             <p>
               Use non-sensitive inputs. Task and tools go to the model provider
-              via Vercel AI Gateway. Probes have no external effects.
+              via Kilo AI Gateway. Probes have no external effects.
             </p>
           </div>
           <section className="paper report">

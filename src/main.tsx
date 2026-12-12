@@ -128,7 +128,7 @@ const faqs = [
   ],
   [
     "Where does my data go?",
-    "The hosted lab processes cases in a temporary workspace. Prompts and tool definitions go through Vercel AI Gateway to the selected model provider, which may retain data. Use non-sensitive inputs. Recent runs are stored in this browser and can be cleared. For private work use the local CLI with your own endpoint.",
+    "The hosted lab processes cases in a temporary workspace. Prompts and tool definitions go through Kilo AI Gateway to the selected model provider, which may retain data. Use non-sensitive inputs. Recent runs are stored in this browser and can be cleared. For private work use the local CLI with your own endpoint.",
   ],
   [
     "Why can the same case give different results?",

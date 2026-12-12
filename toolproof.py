@@ -24,12 +24,12 @@ def main():
     args = p.parse_args()
     try:
         case = Case.model_validate_json(args.case.read_bytes())
-        key = os.getenv("TP_KEY") or os.getenv("AI_GATEWAY_API_KEY")
-        url = os.getenv("TP_URL", "https://ai-gateway.vercel.sh/v1")
-        if not args.hosted and not key:
-            raise RunError(
-                "Set TP_KEY for your endpoint or use --hosted with non-sensitive cases."
-            )
+        url = os.getenv("TP_URL", "https://ai-gateway.kilo.ai/api/v1")
+        key = (
+            os.getenv("TP_KEY", "anonymous") if "TP_URL" in os.environ else "anonymous"
+        )
+        if not args.hosted and "TP_URL" not in os.environ and args.model not in MODELS:
+            raise RunError("Custom models require TP_URL")
         print(
             f"Task   {case.prompt}\nModel  {args.model}\nExpect {case.expected.model_dump_json() if case.expected else 'no call'}"
         )
