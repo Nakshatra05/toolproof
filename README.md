@@ -142,7 +142,9 @@ flowchart LR
 
 ## Deployment and limits
 
-Import the repository into Vercel with the Vite preset and Python 3.12. The [configuration](vercel.json) bundles the worker, sets the function duration and rewrites the lab and API paths. No key is required for the default model. An optional production-only sensitive `AI_GATEWAY_API_KEY` enables a Vercel route. The server checks the public model price catalog before admitting that route. If the key expires, the Kilo route remains available.
+Import the repository into Vercel with the Vite preset and Python 3.12. The [configuration](vercel.json) bundles the worker, sets the function duration and rewrites the lab and API paths. No key is required for the default model.
+
+To opt into a second route, confirm the team can use Vercel AI Gateway, store `AI_GATEWAY_API_KEY` as a sensitive production variable and set `TOOLPROOF_ENABLE_VERCEL=1`. Redeploy and verify with the order case. A team may need a payment method even for a zero-priced model. The server checks the live price catalog before admitting each Vercel run. Remove the flag and redeploy to disable this option without deleting the key. The default Kilo route remains available independently.
 
 Free endpoints have variable capacity and quotas. The hosted service limits concurrent jobs and requests per instance. These are local limits, not a global abuse or spending control. Use a shared rate limiter, authentication and an approved inference endpoint before an organizational rollout. Temporary directories isolate SDK state, not untrusted code. The service accepts declarative schemas only. Do not use real customer identifiers, secrets or personal data. Clear browser history from the lab after working on a shared device.
 

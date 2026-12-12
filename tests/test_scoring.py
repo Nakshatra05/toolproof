@@ -98,7 +98,10 @@ class Scoring(unittest.TestCase):
         from unittest.mock import AsyncMock, patch
 
         with (
-            patch.dict("os.environ", {"AI_GATEWAY_API_KEY": "fixture"}),
+            patch.dict(
+                "os.environ",
+                {"AI_GATEWAY_API_KEY": "fixture", "TOOLPROOF_ENABLE_VERCEL": "1"},
+            ),
             patch("api.index.check_free", new=AsyncMock(return_value=False)),
         ):
             with TestClient(app) as client:
@@ -109,6 +112,25 @@ class Scoring(unittest.TestCase):
                     ).status_code,
                     503,
                 )
+
+    def test_inactive_key_cannot_enable_public_inference(self):
+        from unittest.mock import patch
+        from api.index import VERCEL_MODEL
+
+        with (
+            patch.dict(
+                "os.environ",
+                {"AI_GATEWAY_API_KEY": "fixture", "TOOLPROOF_ENABLE_VERCEL": "0"},
+            ),
+            TestClient(app) as client,
+        ):
+            self.assertNotIn(VERCEL_MODEL, client.get("/api/health").json()["models"])
+            self.assertEqual(
+                client.post(
+                    "/api/run", json={**self.raw, "model": VERCEL_MODEL}
+                ).status_code,
+                400,
+            )
 
     def test_stream(self):
         from unittest.mock import patch

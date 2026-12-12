@@ -28,7 +28,17 @@ VERCEL_MODEL = "nvidia/nemotron-3.5-lightning-free"
 
 
 def available():
-    return MODELS + ([VERCEL_MODEL] if os.getenv("AI_GATEWAY_API_KEY") else [])
+    # A valid key alone does not mean the team can send inference requests.
+    enabled = os.getenv("TOOLPROOF_ENABLE_VERCEL") == "1" and os.getenv(
+        "AI_GATEWAY_API_KEY"
+    )
+    return MODELS + ([VERCEL_MODEL] if enabled else [])
+
+
+def run_message(exc):
+    if "HTTP 403" in str(exc) or "HTTP 401" in str(exc):
+        return "This model route is unavailable. Use the default Kilo route or contact the operator."
+    return f"{exc}. Please retry shortly."
 
 
 async def check_free():
@@ -78,7 +88,7 @@ async def stream(case, model, key, url):
                 seen = len(rows)
         yield json.dumps({"report": task.result()}) + "\n"
     except RunError as exc:
-        yield (json.dumps({"error": f"{exc}. Please retry shortly."}) + "\n")
+        yield json.dumps({"error": run_message(exc)}) + "\n"
     finally:
         task.add_done_callback(release)
 
@@ -149,6 +159,6 @@ async def evaluate(request: Request):
     try:
         return await run_in_threadpool(run, case, model, key, url)
     except RunError as exc:
-        raise HTTPException(502, f"{exc}. Please retry in a minute.")
+        raise HTTPException(502, run_message(exc))
     finally:
         slots.release()
