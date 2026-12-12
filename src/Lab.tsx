@@ -18,7 +18,39 @@ type Param = { name: string; type: string; description: string };
 type Tool = { name: string; description: string; params: Param[] };
 type Call = { name: string; args: Record<string, number | string | boolean> };
 type Case = { prompt: string; tools: Tool[]; expected: Call | null };
-type Progress = { label: string; ms?: number; call?: Call; session?: string };
+type Progress = {
+  label: string;
+  ms?: number;
+  call?: Call;
+  session?: string;
+  tools?: string[];
+  status?: number;
+  duration?: number;
+  index?: number;
+};
+function Timeline({ events }: { events: Progress[] }) {
+  return (
+    <div className="timeline">
+      {events.map((event, i) => (
+        <div key={i}>
+          <b>
+            {event.label} {event.index}
+          </b>{" "}
+          {event.ms !== undefined && (
+            <code>{(event.ms / 1000).toFixed(1)}s</code>
+          )}
+          {event.tools?.length ? <pre>{event.tools.join(", ")}</pre> : null}
+          {event.status && (
+            <pre>
+              HTTP {event.status} · {event.duration} ms
+            </pre>
+          )}
+          {event.call && <pre>{JSON.stringify(event.call, null, 2)}</pre>}
+        </div>
+      ))}
+    </div>
+  );
+}
 type Report = {
   events?: Progress[];
   verdict: string;
@@ -39,7 +71,7 @@ type Report = {
 type Entry = { input: Case; report: Report };
 const models = [
   "nvidia/nemotron-3.5-lightning:free",
-  "recursive/flint-v1.1:free",
+  "scaledown/toolcall:free",
 ];
 const types = ["string", "integer", "number", "boolean"];
 const param = (name: string, description = "", type = "string") => ({
@@ -186,7 +218,7 @@ function Outcome({ entry, prior }: { entry: Entry; prior?: Entry }) {
           <code>{JSON.stringify(prior.report.calls)}</code>
         </div>
       )}
-      <h4>Agent reply</h4>
+      <h4>Agent reply · unscored</h4>
       <p className="reply">{r.response}</p>
       <h4>Runtime</h4>
       <div className="stats">
@@ -202,6 +234,14 @@ function Outcome({ entry, prior }: { entry: Entry; prior?: Entry }) {
           </div>
         ))}
       </div>
+      {r.events && (
+        <details>
+          <summary>
+            Execution timeline <Plus size={17} />
+          </summary>
+          <Timeline events={r.events} />
+        </details>
+      )}
       <details>
         <summary>
           Run details <Plus size={17} />
@@ -708,22 +748,15 @@ export function Lab() {
           <section className="paper report">
             <h3>Test result</h3>
             {error ? (
-              <p role="alert" className="error">
-                {error}
-              </p>
+              <>
+                <p role="alert" className="error">
+                  {error}
+                </p>
+                <Timeline events={events} />
+              </>
             ) : busy ? (
               <div role="status" className="timeline">
-                {events.map((event, i) => (
-                  <div key={i}>
-                    <b>{event.label}</b>{" "}
-                    {event.ms !== undefined && (
-                      <code>{(event.ms / 1000).toFixed(1)}s</code>
-                    )}
-                    {event.call && (
-                      <pre>{JSON.stringify(event.call, null, 2)}</pre>
-                    )}
-                  </div>
-                ))}
+                <Timeline events={events} />
                 <p>
                   {events.some((e) => e.call)
                     ? "Checking for additional calls."

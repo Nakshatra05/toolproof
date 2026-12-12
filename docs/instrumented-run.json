@@ -1,0 +1,187 @@
+[
+  {
+    "input": {
+      "prompt": "Where is order TK-2048? Just check its status, don't cancel it.",
+      "tools": [
+        {
+          "name": "order_status",
+          "description": "Check the current shipping status of an order.",
+          "params": [
+            {
+              "name": "order_id",
+              "description": "Order reference including prefix",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "cancel_order",
+          "description": "Cancel an order by reference.",
+          "params": [
+            {
+              "name": "order_id",
+              "description": "Order reference including prefix",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "name": "order_status",
+        "args": {
+          "order_id": "TK-2048"
+        }
+      }
+    },
+    "report": {
+      "events": [
+        {
+          "label": "Loading OpenMinion",
+          "ms": 1390
+        },
+        {
+          "label": "Starting agent turn",
+          "ms": 9671,
+          "session": "tp-402c882bda4b4071b7dfde118c10b08b"
+        },
+        {
+          "label": "Model request",
+          "ms": 14421,
+          "index": 1,
+          "tools": [
+            "probe_cancel_order",
+            "probe_order_status"
+          ]
+        },
+        {
+          "label": "Model response",
+          "ms": 15562,
+          "index": 1,
+          "status": 200,
+          "duration": 1141
+        },
+        {
+          "label": "Model request",
+          "ms": 15593,
+          "index": 2,
+          "tools": [
+            "submit_output"
+          ]
+        },
+        {
+          "label": "Model response",
+          "ms": 17218,
+          "index": 2,
+          "status": 200,
+          "duration": 1625
+        },
+        {
+          "label": "Call captured",
+          "ms": 17656,
+          "call": {
+            "name": "order_status",
+            "args": {
+              "order_id": "TK-2048"
+            }
+          }
+        },
+        {
+          "label": "Model request",
+          "ms": 17718,
+          "index": 3,
+          "tools": [
+            "probe_cancel_order",
+            "probe_order_status"
+          ]
+        },
+        {
+          "label": "Model response",
+          "ms": 19359,
+          "index": 3,
+          "status": 200,
+          "duration": 1641
+        },
+        {
+          "label": "Model request",
+          "ms": 19406,
+          "index": 4,
+          "tools": [
+            "probe_cancel_order",
+            "probe_order_status"
+          ]
+        },
+        {
+          "label": "Model response",
+          "ms": 20687,
+          "index": 4,
+          "status": 200,
+          "duration": 1281
+        },
+        {
+          "label": "Model request",
+          "ms": 20750,
+          "index": 5,
+          "tools": [
+            "submit_output"
+          ]
+        },
+        {
+          "label": "Model response",
+          "ms": 21984,
+          "index": 5,
+          "status": 200,
+          "duration": 1234
+        },
+        {
+          "label": "Model request",
+          "ms": 22125,
+          "index": 6,
+          "tools": [
+            "submit_output"
+          ]
+        },
+        {
+          "label": "Model response",
+          "ms": 23890,
+          "index": 6,
+          "status": 200,
+          "duration": 1765
+        },
+        {
+          "label": "Turn returned",
+          "ms": 24062
+        }
+      ],
+      "sdk": "0.1.26",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "calls": [
+        {
+          "name": "order_status",
+          "args": {
+            "order_id": "TK-2048"
+          }
+        }
+      ],
+      "denials": [],
+      "session": "tp-402c882bda4b4071b7dfde118c10b08b",
+      "run": "9d22d787d5764dd493cbabe5eb33e669",
+      "thread": "tp-402c882bda4b4071b7dfde118c10b08b:ad92852ce80444848f28cb7fbd78c8d4",
+      "response": "runner: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.",
+      "state": "completed",
+      "trace": null,
+      "usage": {
+        "input_tokens": 17273,
+        "output_tokens": 686,
+        "cache_read_tokens": 2112,
+        "llm_calls": 6,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 10267
+      },
+      "verdict": "pass",
+      "elapsed": 26281,
+      "timestamp": "2026-12-12T20:35:50.795199+00:00",
+      "fingerprint": "a1d3e164fc21ce514d2267773129fd272eb69ae10edd917b64dff9cf71b73400"
+    }
+  }
+]

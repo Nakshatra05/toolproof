@@ -246,6 +246,9 @@ function Home() {
         <div className="wrap section">
           <div className="tag">02 / Examples</div>
           <h2>Put a tool to the test.</h2>
+          <a className="film" href="/walkthrough.mp4">
+            Watch two recorded runs · 1:24 <ArrowUpRight size={20} />
+          </a>
           {examples.map(([Icon, title, body, code], i) => (
             <a className="example" href={"/lab?case=" + i} key={title}>
               <span className="tile">

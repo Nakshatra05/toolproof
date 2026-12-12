@@ -283,3 +283,21 @@ select {
 .timeline pre {
   margin-bottom: 0;
 }
+input[hidden] {
+  display: none;
+}
+.actions button {
+  white-space: nowrap;
+}
+.timeline .timeline {
+  border-left: 0;
+  padding: 0;
+  background: none;
+  max-height: 320px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.timeline .timeline > div {
+  flex-shrink: 0;
+}

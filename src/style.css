@@ -692,3 +692,17 @@ footer .bar a:nth-child(2) {
     margin-top: 25px;
   }
 }
+.film {
+  margin: -16px 0 32px;
+  color: var(--green);
+  width: fit-content;
+}
+.film:hover {
+  text-decoration: underline;
+}
+.example:nth-child(5) .tile {
+  background: var(--green);
+}
+.example:nth-child(6) .tile {
+  background: #ffc8ad;
+}

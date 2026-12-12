@@ -53,7 +53,7 @@ def instrument(spec, calls):
     )(capture)
 
 
-def execute(data):
+def execute(data, endpoint):
     emit("Loading OpenMinion")
     from openminion import Agent, __version__
 
@@ -71,7 +71,7 @@ def execute(data):
         "providers": {
             "openai": {
                 "api_key_env": "TP_KEY",
-                "base_url": os.environ["TP_URL"],
+                "base_url": endpoint,
                 "model": model,
                 "tool_call_strategy": "native",
                 "timeout_seconds": 30,
@@ -79,8 +79,16 @@ def execute(data):
                 "temperature": 0.1,
             }
         },
-        "tool_selection": {"max_tools_per_turn": 8, "tool_prompt_token_budget": 6000},
-        "runtime": {"memory_enabled": False, "agent_loop_max_steps": 4},
+        "runtime": {
+            "memory_enabled": False,
+            "agent_loop_max_steps": 4,
+            "provider_retry_max_attempts": 1,
+            "tool_selection": {
+                "max_tools_per_turn": 8,
+                "tool_prompt_token_budget": 6000,
+                "schema_exposure": "full",
+            },
+        },
     }
     path = Path.cwd() / "agents.json"
     path.write_text(json.dumps(config), encoding="utf-8")
@@ -124,7 +132,10 @@ def execute(data):
 
 if __name__ == "__main__":
     try:
-        report = execute(json.load(sys.stdin))
+        from engine.gateway import gateway
+
+        with gateway(emit) as endpoint:
+            report = execute(json.load(sys.stdin), endpoint)
     except Exception as e:
         if os.getenv("TP_DEBUG") == "1":
             raise

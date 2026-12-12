@@ -14,7 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-MODELS = ["nvidia/nemotron-3.5-lightning:free", "recursive/flint-v1.1:free"]
+MODELS = ["nvidia/nemotron-3.5-lightning:free", "scaledown/toolcall:free"]
 
 
 class Strict(BaseModel):
