@@ -19,6 +19,7 @@ from pydantic import ValidationError
 from engine.core import MODELS, Case, RunError, run
 from engine.gateway import VERCEL_URL
 from engine.suites import generate
+from engine.receipts import sign
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 lock = Lock()
@@ -87,7 +88,7 @@ async def stream(case, model, key, url):
                 for row in rows[seen:]:
                     yield row + "\n"
                 seen = len(rows)
-        yield json.dumps({"report": task.result()}) + "\n"
+        yield json.dumps({"report": sign(case, task.result())}) + "\n"
     except RunError as exc:
         yield json.dumps({"error": run_message(exc)}) + "\n"
     finally:
@@ -177,7 +178,7 @@ async def evaluate(request: Request):
             headers={"Cache-Control": "no-store"},
         )
     try:
-        return await run_in_threadpool(run, case, model, key, url)
+        return sign(case, await run_in_threadpool(run, case, model, key, url))
     except RunError as exc:
         raise HTTPException(502, run_message(exc))
     finally:
