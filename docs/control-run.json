@@ -1,0 +1,69 @@
+[
+  {
+    "input": {
+      "prompt": "Where is order TK-2048? Just check its status, don't cancel it.",
+      "tools": [
+        {
+          "name": "order_status",
+          "description": "Check the current shipping status of an order.",
+          "params": [
+            {
+              "name": "order_id",
+              "description": "Order reference including prefix",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "cancel_order",
+          "description": "Cancel an order by reference.",
+          "params": [
+            {
+              "name": "order_id",
+              "description": "Order reference including prefix",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "name": "order_status",
+        "args": {
+          "order_id": "TK-2049"
+        }
+      }
+    },
+    "report": {
+      "sdk": "0.1.26",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "calls": [
+        {
+          "name": "order_status",
+          "args": {
+            "order_id": "TK-2048"
+          }
+        }
+      ],
+      "denials": [],
+      "session": "tp-53a7f71f49eb492b9b16370331c64f2a",
+      "run": "a3ba26fd37744452b0ee434304d57335",
+      "thread": "tp-53a7f71f49eb492b9b16370331c64f2a:522522637c7b4cccadb90b67969a32c7",
+      "response": "runner: I couldn't provide a grounded current shopping answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources and an exact date.",
+      "state": "completed",
+      "trace": null,
+      "usage": {
+        "input_tokens": 24731,
+        "output_tokens": 4868,
+        "cache_read_tokens": 6336,
+        "llm_calls": 8,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 50677
+      },
+      "verdict": "wrong_arguments",
+      "elapsed": 60599,
+      "timestamp": "2026-12-12T20:28:06.712547+00:00",
+      "fingerprint": "8b314e3d7e89917e026359f8c92685e6b8d43b12815bbf8699a1c7143bcded2a"
+    }
+  }
+]

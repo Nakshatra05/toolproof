@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 import httpx
-from engine.core import Case, MODELS, run, RunError
+
+from engine.core import MODELS, Case, RunError, run
 
 
 def main():
@@ -40,7 +41,7 @@ def main():
                 res = httpx.post(
                     "https://toolproof-plum.vercel.app/api/run",
                     json={**case.model_dump(), "model": args.model},
-                    timeout=100,
+                    timeout=170,
                 )
                 if res.status_code != 200:
                     raise RunError(res.json().get("detail", "Service unavailable"))

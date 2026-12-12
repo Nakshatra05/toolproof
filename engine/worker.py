@@ -4,6 +4,7 @@ import inspect
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
@@ -11,6 +12,16 @@ from uuid import uuid4
 from pydantic import Field
 
 TYPES = {"string": str, "integer": int, "number": float, "boolean": bool}
+START = time.monotonic()
+events = []
+
+
+def emit(label, **facts):
+    event = {"label": label, "ms": round((time.monotonic() - START) * 1000), **facts}
+    events.append(event)
+    if target := os.getenv("TP_PROGRESS"):
+        with open(target, "a", encoding="utf8") as out:
+            out.write(json.dumps(event) + "\n")
 
 
 def instrument(spec, calls):
@@ -18,6 +29,7 @@ def instrument(spec, calls):
 
     def capture(**arguments):
         calls.append({"name": spec["name"], "args": arguments})
+        emit("Call captured", call=calls[-1])
         return "Call recorded for evaluation. No external action taken. Stop calling tools."
 
     # Build a real typed signature without executing any user-supplied code.
@@ -42,6 +54,7 @@ def instrument(spec, calls):
 
 
 def execute(data):
+    emit("Loading OpenMinion")
     from openminion import Agent, __version__
 
     model = os.environ["TP_MODEL"]
@@ -86,8 +99,15 @@ def execute(data):
         tools=[instrument(t, calls) for t in data["tools"]],
         instructions="You are a routing assistant. If the request clearly matches a tool and provides all required values, call exactly one tool, once. Use the user's exact identifiers. Never guess missing values. If information is missing or no tool applies, ask for clarification without calling any tool. After a recorded call, acknowledge it briefly. Never claim an external action occurred. Keep your response to one sentence.",
     ) as agent:
-        result = agent.run(data["prompt"], timeout_seconds=55, approval_callback=deny)
+        emit("Starting agent turn", session=session)
+        result = agent.run(
+            data["prompt"],
+            timeout_seconds=int(os.getenv("TP_TIMEOUT", "55")),
+            approval_callback=deny,
+        )
+    emit("Turn returned")
     return {
+        "events": events,
         "sdk": __version__,
         "model": model,
         "calls": calls,

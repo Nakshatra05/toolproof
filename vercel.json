@@ -2,7 +2,7 @@
   "framework": "vite",
   "functions": {
     "api/index.py": {
-      "maxDuration": 100,
+      "maxDuration": 165,
       "includeFiles": "engine/*.py"
     }
   },

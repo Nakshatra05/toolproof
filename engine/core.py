@@ -11,6 +11,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 MODELS = ["nvidia/nemotron-3.5-lightning:free", "recursive/flint-v1.1:free"]
@@ -112,7 +113,7 @@ class RunError(Exception):
     pass
 
 
-def run(case, model, key, url="https://ai-gateway.kilo.ai/api/v1"):
+def run(case, model, key, url="https://ai-gateway.kilo.ai/api/v1", progress=""):
     start = time.monotonic()
     paths = [
         str(Path(__file__).resolve().parents[1]),
@@ -137,6 +138,8 @@ def run(case, model, key, url="https://ai-gateway.kilo.ai/api/v1"):
             }
         }
         env.update(
+            TP_PROGRESS=progress,
+            TP_TIMEOUT="115" if os.environ.get("VERCEL") else "160",
             PYTHONPATH=os.pathsep.join(paths),
             HOME=root,
             USERPROFILE=root,
@@ -151,14 +154,21 @@ def run(case, model, key, url="https://ai-gateway.kilo.ai/api/v1"):
             TP_URL=url,
         )
         try:
+            # Avoid killing only the Windows venv launcher on timeout.
+            executable = (
+                getattr(sys, "_base_executable", sys.executable)
+                if os.name == "nt"
+                else sys.executable
+            )
             completed = subprocess.run(
-                [sys.executable, "-m", "engine.worker"],
+                [executable, "-m", "engine.worker"],
                 cwd=root,
+                check=False,
                 env=env,
                 input=case.model_dump_json(exclude={"expected"}),
                 text=True,
                 encoding="utf-8",
-                timeout=75,
+                timeout=139 if os.environ.get("VERCEL") else 210,
                 capture_output=True,
             )
         except subprocess.TimeoutExpired:

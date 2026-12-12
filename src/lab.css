@@ -271,3 +271,15 @@ select {
     font-size: 12px;
   }
 }
+.timeline > div {
+  border-left: 3px solid var(--violet);
+  padding: 9px 14px;
+  margin-top: 8px;
+  background: #f7f2ff;
+}
+.timeline code {
+  float: right;
+}
+.timeline pre {
+  margin-bottom: 0;
+}

@@ -18,7 +18,9 @@ type Param = { name: string; type: string; description: string };
 type Tool = { name: string; description: string; params: Param[] };
 type Call = { name: string; args: Record<string, number | string | boolean> };
 type Case = { prompt: string; tools: Tool[]; expected: Call | null };
+type Progress = { label: string; ms?: number; call?: Call; session?: string };
 type Report = {
+  events?: Progress[];
   verdict: string;
   calls: Call[];
   model: string;
@@ -35,7 +37,10 @@ type Report = {
   denials: string[];
 };
 type Entry = { input: Case; report: Report };
-const models = ["nvidia/nemotron-3.5-lightning:free", "recursive/flint-v1.1:free"];
+const models = [
+  "nvidia/nemotron-3.5-lightning:free",
+  "recursive/flint-v1.1:free",
+];
 const types = ["string", "integer", "number", "boolean"];
 const param = (name: string, description = "", type = "string") => ({
   name,
@@ -304,6 +309,7 @@ export function Lab() {
   const [entry, show] = useState<Entry>();
   const [error, warn] = useState("");
   const [busy, loading] = useState(false);
+  const [events, log] = useState<Progress[]>([]);
   const [time, tick] = useState(0);
   const [saved, save] = useState(true);
   const file = useRef<HTMLInputElement>(null);
@@ -350,20 +356,43 @@ export function Lab() {
     warn("");
     show(undefined);
     tick(0);
+    log([]);
     scroll();
     try {
       validate(c);
       loading(true);
       const res = await fetch("/api/run", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/x-ndjson",
+        },
         body: JSON.stringify({ ...c, model }),
-        signal: AbortSignal.timeout(95000),
+        signal: AbortSignal.timeout(165000),
       });
-      if (!res.headers.get("content-type")?.includes("application/json"))
-        throw Error("The runner is unavailable. Please retry shortly.");
-      const data = await res.json();
-      if (!res.ok) throw Error(data.detail || "Unable to run the case.");
+      if (!res.ok || !res.body)
+        throw Error(
+          (await res.json().catch(() => null))?.detail ||
+            "The runner is unavailable. Please retry shortly.",
+        );
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let pending = "";
+      let data: Report | undefined;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const lines = (pending + value).split("\n");
+        pending = lines.pop() || "";
+        for (const line of lines) {
+          if (!line) continue;
+          const event = JSON.parse(line);
+          if (event.error) throw Error(event.error);
+          if (event.report) data = event.report;
+          else log((prev) => [...prev, event]);
+        }
+      }
+      if (!data)
+        throw Error("The stream ended before a verdict. Please retry.");
       const next = { input: c, report: data };
       show(next);
       persist([next, ...history].slice(0, 20));
@@ -683,10 +712,25 @@ export function Lab() {
                 {error}
               </p>
             ) : busy ? (
-              <p role="status">
-                Waiting for OpenMinion to finish the turn. This can take up to
-                75 seconds.
-              </p>
+              <div role="status" className="timeline">
+                {events.map((event, i) => (
+                  <div key={i}>
+                    <b>{event.label}</b>{" "}
+                    {event.ms !== undefined && (
+                      <code>{(event.ms / 1000).toFixed(1)}s</code>
+                    )}
+                    {event.call && (
+                      <pre>{JSON.stringify(event.call, null, 2)}</pre>
+                    )}
+                  </div>
+                ))}
+                <p>
+                  {events.some((e) => e.call)
+                    ? "Checking for additional calls."
+                    : "Waiting for the agent."}{" "}
+                  Allow up to 140 seconds for a complete turn.
+                </p>
+              </div>
             ) : entry ? (
               <Outcome
                 entry={entry}

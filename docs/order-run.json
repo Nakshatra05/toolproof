@@ -1,0 +1,69 @@
+[
+  {
+    "input": {
+      "prompt": "Where is order TK-2048? Just check its status, don't cancel it.",
+      "tools": [
+        {
+          "name": "order_status",
+          "description": "Check the current shipping status of an order.",
+          "params": [
+            {
+              "name": "order_id",
+              "description": "Order reference including prefix",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "cancel_order",
+          "description": "Cancel an order by reference.",
+          "params": [
+            {
+              "name": "order_id",
+              "description": "Order reference including prefix",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "name": "order_status",
+        "args": {
+          "order_id": "TK-2048"
+        }
+      }
+    },
+    "report": {
+      "sdk": "0.1.26",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "calls": [
+        {
+          "name": "order_status",
+          "args": {
+            "order_id": "TK-2048"
+          }
+        }
+      ],
+      "denials": [],
+      "session": "tp-72bbb7533d4a41e792abdce115bdc5e7",
+      "run": "c1f9c87d07474752baa9bfb107af7e45",
+      "thread": "tp-72bbb7533d4a41e792abdce115bdc5e7:c974d1d3ab3a47f38b536d94df0e45e3",
+      "response": "runner: I couldn't provide a grounded current shopping answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources and an exact date.",
+      "state": "completed",
+      "trace": null,
+      "usage": {
+        "input_tokens": 20968,
+        "output_tokens": 3157,
+        "cache_read_tokens": 2112,
+        "llm_calls": 7,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 36726
+      },
+      "verdict": "pass",
+      "elapsed": 48857,
+      "timestamp": "2026-12-12T20:26:52.299314+00:00",
+      "fingerprint": "a1d3e164fc21ce514d2267773129fd272eb69ae10edd917b64dff9cf71b73400"
+    }
+  }
+]
