@@ -17,6 +17,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
 
 from engine.core import MODELS, Case, RunError, run
+from engine.gateway import VERCEL_URL
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 lock = Lock()
@@ -24,7 +25,6 @@ slots = BoundedSemaphore(3)
 requests = defaultdict(deque)
 pool = ThreadPoolExecutor(max_workers=3)
 VERCEL_MODEL = "nvidia/nemotron-3.5-lightning-free"
-VERCEL_URL = "https://ai-gateway.vercel.sh/v1"
 
 
 def available():
@@ -78,10 +78,7 @@ async def stream(case, model, key, url):
                 seen = len(rows)
         yield json.dumps({"report": task.result()}) + "\n"
     except RunError as exc:
-        yield (
-            json.dumps({"error": f"{exc}. Please retry shortly."})
-            + "\n"
-        )
+        yield (json.dumps({"error": f"{exc}. Please retry shortly."}) + "\n")
     finally:
         task.add_done_callback(release)
 

@@ -140,4 +140,7 @@ if __name__ == "__main__":
         if os.getenv("TP_DEBUG") == "1":
             raise
         report = {"error": type(e).__name__, "code": str(getattr(e, "code", ""))[:50]}
+        failed = next((item for item in reversed(events) if item.get("reason")), None)
+        if failed:
+            report = {"error": failed["reason"], "code": f"HTTP {failed['status']}"}
     Path("result.json").write_text(json.dumps(report), encoding="utf-8")

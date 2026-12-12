@@ -25,6 +25,7 @@ type Progress = {
   session?: string;
   tools?: string[];
   proposed?: string[];
+  reason?: string;
   status?: number;
   duration?: number;
   index?: number;
@@ -47,6 +48,7 @@ function Timeline({ events }: { events: Progress[] }) {
           {event.status && (
             <pre>
               HTTP {event.status} · {event.duration} ms
+              {event.reason && " · " + event.reason}
             </pre>
           )}
           {event.call && <pre>{JSON.stringify(event.call, null, 2)}</pre>}

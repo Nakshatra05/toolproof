@@ -1,4 +1,4 @@
-"""Compatibility adapter for Kilo's reasoning setting and per-request metrics."""
+"""Server-owned model routes and per-request metrics."""
 
 import json
 import os
@@ -11,21 +11,51 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import httpx
 
 URL = "https://ai-gateway.kilo.ai/api/v1"
+VERCEL_URL = "https://ai-gateway.vercel.sh/v1"
+
+
+def failure_reason(res):
+    """Allow only known categories into public events, never provider text."""
+    if res.is_success:
+        return None
+    body = res.text.lower()
+    for token, category in (
+        ("payment method", "Payment method required"),
+        ("credit card", "Payment method required"),
+        ("verify", "Verification required"),
+        ("verification", "Verification required"),
+        ("restricted", "Provider restriction"),
+        ("allowlist", "Model access restricted"),
+        ("budget", "Budget limit"),
+        ("credits", "Gateway credits unavailable"),
+        ("not enabled", "Gateway disabled"),
+        ("invalid api key", "Invalid API key"),
+        ("invalid_api_key", "Invalid API key"),
+        ("invalid token", "Invalid credential"),
+        ("authentication", "Authentication rejected"),
+        ("permission", "Permission denied"),
+        ("rate limit", "Rate limited"),
+    ):
+        if token in body:
+            return category
+    return "Gateway rejected request"
 
 
 @contextmanager
 def gateway(emit):
-    if os.environ["TP_URL"] != URL:
+    base = os.environ["TP_URL"]
+    if base not in (URL, VERCEL_URL):
         yield os.environ["TP_URL"]
         return
 
     # Use an ephemeral loopback port to adapt the SDK's OpenAI transport.
     # No arbitrary URLs or credentials pass through this boundary.
+    upstream = os.environ["TP_KEY"].strip() if base == VERCEL_URL else "anonymous"
     token = secrets.token_hex(24)
     os.environ["TP_KEY"] = token
     count = 0
     with httpx.Client(
-        timeout=25, headers={"Authorization": "Bearer anonymous"}
+        timeout=25, headers={"Authorization": f"Bearer {upstream}"}
     ) as client:
 
         class Gateway(BaseHTTPRequestHandler):
@@ -53,7 +83,7 @@ def gateway(emit):
                 tools = [item["function"]["name"] for item in body.get("tools", [])]
                 emit("Model request", index=count, tools=tools)
                 try:
-                    res = client.post(URL + "/chat/completions", json=body)
+                    res = client.post(base + "/chat/completions", json=body)
                 except httpx.HTTPError:
                     emit("Gateway unavailable", index=count)
                     self.send_error(503)
@@ -75,6 +105,7 @@ def gateway(emit):
                     "Model response",
                     index=count,
                     proposed=proposed,
+                    reason=failure_reason(res),
                     status=res.status_code,
                     duration=round((time.monotonic() - started) * 1000),
                 )
