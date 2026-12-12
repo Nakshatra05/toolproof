@@ -8,7 +8,15 @@ version = "4.0.0"
 requires-python = ">=3.12"
 description = "Isolated tool routing checks and release comparisons for OpenMinion"
 readme = "README.md"
-dependencies = ["openminion==0.1.26","httpx>=0.28,<0.30","pydantic>=2.11,<3"]
+dependencies = [
+  "openminion==0.1.26",
+  "httpx==0.29.0",
+  "pydantic==2.14.4",
+  "fastapi==0.168.0",
+  "uvicorn==0.56.0",
+  "cryptography==51.0.1",
+  "rfc8785==0.1.4",
+]
 
 [project.scripts]
 toolproof = "toolproof:main"
