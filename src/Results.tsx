@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Replay, Findings, Signature } from "./Replay";
 import {
   ArrowRight,
   ArrowDownToLine,
@@ -224,12 +225,16 @@ export function Analytics({
 }
 export function Detail({
   run: r,
+  history = [],
+  experiment,
   edit,
   retry,
   busy,
   previous,
 }: {
   run: Run;
+  history?: Run[];
+  experiment?: () => void;
   edit?: (a: Input) => void;
   retry?: (a: Input) => void;
   busy?: boolean;
@@ -256,6 +261,7 @@ export function Detail({
         <span className={"stamp " + (d.verdict === "pass" ? "ok" : "bad")}>
           {d.verdict.replaceAll("_", " ")}
         </span>
+        <Signature r={r} />
         <code>
           {short(d.model)} · {seconds(d.elapsed)}
         </code>
@@ -291,6 +297,7 @@ export function Detail({
           {c.policy === "guard" ? "ID guard enabled" : "Dispatch review"}
         </h4>
         <p>{advice(r)}</p>
+        <Findings r={r} history={history} experiment={experiment} busy={busy} />
         {proposal && !d.calls.length && (
           <p>
             A probe was proposed but no action was recorded. Inspect the model
@@ -316,6 +323,7 @@ export function Detail({
         <Network size={19} /> Execution trace{" "}
         <small>{d.events.length} events</small>
       </h4>
+      <Replay run={r} index={node} seek={setNode} />
       <div className="flow">
         {d.events.map((e, i) => (
           <button
@@ -410,7 +418,8 @@ export function Detail({
         <div className="linkbox">
           <p>
             Anyone with this link can read the prompt, tools, replies and trace.
-            The link contains an unsigned copy and cannot be revoked.
+            This snapshot link cannot be revoked. Check the signature after
+            opening it.
           </p>
           <input
             aria-label="Report URL"
@@ -438,15 +447,17 @@ export function Detail({
 }
 export function Results({
   runs,
+  experiment,
   edit,
   busy,
   retry,
   prior,
 }: {
   runs: Run[];
-  edit: (c: Input) => void;
+  experiment?: (r: Run) => void;
+  edit?: (c: Input) => void;
   busy: boolean;
-  retry: (r: Run, a: Input) => void;
+  retry?: (r: Run, a: Input) => void;
   prior: Record<string, Run>;
 }) {
   const [selected, pick] = useState("");
@@ -513,9 +524,11 @@ export function Results({
           <Detail
             key={active.report.run}
             run={active}
+            history={runs}
+            experiment={experiment ? () => experiment(active) : undefined}
             edit={edit}
             busy={busy}
-            retry={(a) => retry(active, a)}
+            retry={retry ? (a) => retry(active, a) : undefined}
             previous={prior[active.report.run]}
           />
         ) : (

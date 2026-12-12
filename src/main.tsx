@@ -22,7 +22,7 @@ import "./style.css";
 import { Lab } from "./Lab";
 const repo = "https://github.com/Nakshatra05/toolproof";
 const lab = location.pathname.startsWith("/lab");
-const studio = /^\/(studio|report)\/?$/.test(location.pathname);
+const studio = /^\/(studio|report|dashboard)\/?$/.test(location.pathname);
 const Studio = lazy(() => import("./Studio"));
 function Git() {
   return (

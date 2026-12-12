@@ -1,0 +1,152 @@
+.studio .signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid;
+  padding: 5px 9px;
+  font: 500 12px var(--mono);
+  border-radius: 6px;
+}
+.studio .discovery {
+  margin-top: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid;
+}
+.studio .discovery input {
+  flex: 1;
+}
+.studio .filelist {
+  overflow: auto;
+  max-height: 140px;
+}
+.studio .filelist button {
+  font: 500 13px var(--mono);
+  text-align: left;
+  border-bottom: 1px dashed;
+  padding: 7px 0;
+  width: 100%;
+}
+.studio .trial {
+  margin: 15px 0;
+  border: 2px solid;
+  background: var(--paper);
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+.studio .diagnosis > p {
+  padding-left: 11px;
+  border-left: 3px solid;
+  font-weight: 650;
+}
+.studio .policy {
+  background: var(--paper);
+  margin: 14px 0;
+  padding: 15px;
+  border: 2px solid;
+  border-radius: 10px;
+}
+.studio .policy .rail > div {
+  flex: 1;
+  min-width: 115px;
+}
+.studio .policy strong {
+  display: block;
+  font: 800 34px var(--title);
+}
+.studio .player {
+  margin-top: 13px;
+  border: 2px solid var(--ink);
+  background:
+    radial-gradient(#ffffff22 1px, transparent 1px) 0 0/15px 15px,
+    #1b1921;
+  color: white;
+  border-radius: 11px;
+  padding: 20px;
+}
+.studio .player input {
+  height: 16px;
+  accent-color: var(--green);
+  padding: 0;
+  margin: 14px 0;
+  cursor: pointer;
+}
+.studio .player button {
+  min-height: 25px;
+}
+.studio .route3d {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  perspective: 600px;
+  position: relative;
+  margin: 12px 0 24px;
+}
+.studio .route3d:before {
+  content: "";
+  position: absolute;
+  height: 0;
+  left: 9%;
+  right: 9%;
+  top: 39%;
+  border-top: 2px dashed #aea1c2;
+}
+.studio .route3d > div {
+  display: grid;
+  gap: 15px;
+  place-items: center;
+  position: relative;
+  flex: 1;
+}
+.studio .route3d > div > div {
+  position: relative;
+  padding: 12px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #413b50;
+  box-shadow:
+    0 5px #817297,
+    0 9px black;
+  border: 2px solid black;
+  transform: rotateX(29deg) rotateZ(-11deg);
+  transition:
+    transform 0.32s,
+    background 0.32s;
+}
+.studio .route3d .current > div {
+  background: var(--green);
+  color: #121110;
+  box-shadow:
+    0 5px #94ba43,
+    0 9px black;
+  transform: translateY(-6px) rotateX(8deg) rotateZ(5deg) scale(1.12);
+}
+.studio .route3d .halt > div {
+  background: #ffa784;
+  box-shadow:
+    0 5px #b76647,
+    0 9px black;
+}
+@media (max-width: 650px) {
+  .studio .route3d > div > div {
+    padding: 8px;
+  }
+  .studio .player {
+    padding: 13px;
+  }
+  .studio .route3d small {
+    font-size: 10px;
+  }
+  .studio .mast .left {
+    gap: 10px;
+  }
+  .studio .mast .left button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .route3d > div > div {
+    transition: none;
+  }
+}

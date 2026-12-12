@@ -24,6 +24,9 @@ import {
   type Run,
 } from "./records";
 import { Results, Detail } from "./Results";
+import { Vault, ShareDashboard } from "./Workspace";
+import { readDashboard } from "./cloud";
+import { Discovery } from "./Discovery";
 import "./studio.css";
 const json = (x: unknown) => JSON.stringify(x, null, 2);
 const example = [
@@ -56,6 +59,7 @@ function error(e: unknown) {
 }
 export default function Studio() {
   const shared = location.pathname.startsWith("/report");
+  const dashboard = location.pathname.startsWith("/dashboard");
   const [catalog, setCatalog] = useState<Suite>();
   const [saved, setSaved] = useState<Suite[]>(() => {
     try {
@@ -72,6 +76,7 @@ export default function Studio() {
   const [category, filter] = useState("");
   const [routes, setRoutes] = useState<string[]>([]);
   const [models, choose] = useState<string[]>([]);
+  const [repeats, repeat] = useState(1);
   const [recent, remember] = useState<Run[]>(
     () => records.safeParse(stored("runs")).data || [],
   );
@@ -100,6 +105,13 @@ export default function Studio() {
   const stop = useRef(false);
   const [snapshot, setSnapshot] = useState<Run>();
   useEffect(() => {
+    if (dashboard) {
+      document.title = "Shared dashboard · Toolproof";
+      readDashboard(location.hash.slice(1))
+        .then(load)
+        .catch(() => tell("Invalid dashboard link. Request a fresh export."));
+      return;
+    }
     document.title = (shared ? "Shared report" : "Studio") + " · Toolproof";
     if (shared) {
       readLink()
@@ -125,6 +137,26 @@ export default function Studio() {
       })
       .catch(() => tell("Runner unavailable. Reload to retry."));
   }, []);
+  if (dashboard)
+    return (
+      <div className="studio wrap">
+        <div className="rail mast">
+          <h1>Run dashboard</h1>
+          <a className="btn small green" href="/studio">
+            Open Studio
+          </a>
+        </div>
+        <p>
+          Shared selection · Check the signature on each trace. Anyone can
+          choose which results to include.
+        </p>
+        {imports.length ? (
+          <Results runs={imports} prior={{}} busy={false} />
+        ) : (
+          <p>{msg || "Reading snapshot…"}</p>
+        )}
+      </div>
+    );
   if (shared)
     return (
       <div className="studio wrap reportpage">
@@ -135,8 +167,8 @@ export default function Studio() {
           </a>
         </div>
         <p>
-          Unsigned snapshot supplied in this link. Verify independently before
-          relying on the result.
+          Shared snapshot. Check the signature below for evidence of a hosted
+          run.
         </p>
         {snapshot ? (
           <Detail run={snapshot} />
@@ -274,6 +306,21 @@ export default function Studio() {
           </h1>
         </div>
         <div className="rail left">
+          <Vault
+            saved={saved}
+            recent={recent}
+            disabled={busy}
+            restore={(w) => {
+              setSaved(w.saved);
+              remember(w.recent);
+              persist("runs", w.recent);
+              persist("suites", w.saved);
+              setPrior({});
+              reset(0);
+              see("My runs");
+              open("reports");
+            }}
+          />
           <button className="btn small" onClick={() => edit(undefined, true)}>
             Import JSON
           </button>
@@ -353,6 +400,17 @@ export default function Studio() {
           <div className="board plans">
             <aside>
               <h3>Run setup</h3>
+              <label>
+                Repetitions
+                <select
+                  value={repeats}
+                  onChange={(e) => repeat(+e.target.value)}
+                >
+                  {[1, 2, 3, 5].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
               <p>Select both models for a comparison.</p>
               {routes.map((m) => (
                 <label key={m} title={m}>
@@ -373,24 +431,34 @@ export default function Studio() {
               ))}
               <button
                 className="btn small green"
-                disabled={busy || !models.length || !selected.length}
+                disabled={
+                  busy ||
+                  !models.length ||
+                  !selected.length ||
+                  repeats * models.length * selected.length > 100
+                }
                 onClick={() =>
                   run(
-                    selected.flatMap((i) =>
-                      models.map((model) => ({
-                        input: current.cases[i].input,
-                        model,
-                      })),
-                    ),
+                    Array.from({ length: repeats }, () => selected)
+                      .flat()
+                      .flatMap((i) =>
+                        models.map((model) => ({
+                          input: current.cases[i].input,
+                          model,
+                        })),
+                      ),
                   )
                 }
               >
-                <Play size={16} /> Run {selected.length * models.length}{" "}
-                {selected.length * models.length === 1 ? "check" : "checks"}
+                <Play size={16} /> Run{" "}
+                {repeats * selected.length * models.length}{" "}
+                {repeats * selected.length * models.length === 1
+                  ? "check"
+                  : "checks"}
               </button>
               <p>
-                Sequential, up to 140 seconds each. Free routes can time out.
-                Keep this tab open.
+                Up to 100 checks in a batch, 140 seconds each. Free routes can
+                time out. Keep this tab open.
               </p>
               <div className="rail left">
                 <button onClick={() => save("suite", current)}>
@@ -481,6 +549,7 @@ export default function Studio() {
             <div className="rail left">
               {rows.length > 0 && (
                 <>
+                  <ShareDashboard rows={rows} />
                   <button onClick={() => save("runs", rows)}>
                     <Download size={16} /> JSON
                   </button>
@@ -525,7 +594,7 @@ export default function Studio() {
             {view === "Recorded"
               ? "Selected real traces from hosted and local runs. Timings include retries. These examples are separate from your history."
               : view === "Imported"
-                ? "Unsigned local file. Verify by rerunning with a supported model."
+                ? "Imported file. Check the signature on each trace before relying on it."
                 : "Last 100 completed checks in this browser. Runtime errors are excluded from scores."}
           </p>
           <Results
@@ -534,6 +603,22 @@ export default function Studio() {
             busy={busy || !routes.length}
             prior={prior}
             edit={edit}
+            experiment={(r) => {
+              if (!routes.includes(r.report.model)) {
+                tell(
+                  "This recorded model is unavailable. Save an edited copy to try a supported model.",
+                );
+                return;
+              }
+              run(
+                (["observe", "guard", "guard", "observe"] as const).map(
+                  (policy) => ({
+                    input: { ...r.input, policy },
+                    model: r.report.model,
+                  }),
+                ),
+              );
+            }}
             retry={(r, input) => {
               if (!routes.includes(r.report.model)) {
                 tell(
@@ -548,8 +633,8 @@ export default function Studio() {
       )}
       <p className="privacy">
         Use non-sensitive data. Running or retesting sends messages and schemas
-        through Kilo to model providers. Saved suites and recent results stay in
-        this browser.{" "}
+        through the selected gateway to model providers. History stays in this
+        browser unless you save to a private workspace or share it.{" "}
         <a href="https://github.com/Nakshatra05/toolproof/blob/main/docs/studio.md">
           Read the guide ↗
         </a>
@@ -574,6 +659,15 @@ export default function Studio() {
               ? "Edit the task, tools, policy and expected call. Use context for up to two earlier messages. Save as a separate case."
               : "Load a case, suite, report or CLI result array. Importing never starts a run."}
         </p>
+        {mode === "tools" && (
+          <Discovery
+            key={dialog.current?.open ? "active" : "initial"}
+            onLoad={(tools) => {
+              write(json(tools));
+              warn("");
+            }}
+          />
+        )}
         <label>
           Suite name (optional)
           <input
@@ -620,3 +714,4 @@ export default function Studio() {
     </div>
   );
 }
+import "./console.css";
