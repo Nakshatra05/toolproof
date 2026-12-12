@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { records } from "../src/records.ts";
 import { audit, comparePolicies } from "../src/diagnostics.ts";
-import { dataset, stats, matched } from "../src/insights.ts";
+import { dataset, stats, matched, variance } from "../src/insights.ts";
 import { verify } from "../src/trust.ts";
 import {
   writeCloud,
@@ -19,6 +19,24 @@ const read = (k) =>
   );
 const runs = records.parse(read("recordings"));
 const archive = dataset.parse(read("observations"));
+test("signed room investigation distinguishes a guard stop from a passing action", async () => {
+  const [before, after] = records.parse(read("room-investigation"));
+  for (const x of [before, after])
+    assert.equal(await verify(x), "Verified by Toolproof");
+  assert.equal(before.report.verdict, "premature_call");
+  assert.equal(audit(before).early, true);
+  assert.equal(after.report.verdict, "blocked");
+  assert.equal(after.report.interceptions.length, 2);
+  assert.equal(after.report.calls.length, 0);
+});
+test("repeatability keeps distinct model versions apart", () => {
+  const row = archive.find((x) => x.report);
+  const different = structuredClone(row);
+  different.report.verdict = "changed";
+  assert.equal(variance([row, different]).changed, 1);
+  different.report.sdk = "another";
+  assert.equal(variance([row, different]).total, 0);
+});
 globalThis.location = new URL("https://toolproof-plum.vercel.app/");
 test("36 case catalog and archived inputs agree", () => {
   const cases = read("benchmark").cases;

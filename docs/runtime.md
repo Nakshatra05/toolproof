@@ -4,6 +4,12 @@ Tested with openminion 0.1.26 on Python 3.12. Local observations used Windows. H
 
 ## Reproducing the continuation finding
 
+**Update after instrumentation.** In the [signed hosted trace](continuation-audit.json) the model proposed `probe_order_status` at 18.608 s. The same response contained one `task_update` field. No probe ran. Counting the field does not establish that its value was valid.
+
+In a [separate local diagnostic](context-diagnostics.json), run `f6cfad85`, the SDK raised a Pydantic `model_type` validation error for `TaskContextUpdate` before dispatch. We captured the exception category and field location and allowed the SDK to handle it normally. To repeat the experiment with live inference use `python -m scripts.diagnose`. It temporarily instruments the installed 0.1.26 task resolver in one local process. It never edits the package. These internal names may change between SDK releases.
+
+The [deterministic regression test](../tests/test_evidence.py) also exercises an active task with an entirely missing update. The two paths can produce the same clarification. OpenMinion already emits `brain.task_context.rejected` with `invalid_or_missing_update`. Consider distinguishing absent, malformed and stale-revision updates in safe public event metadata. Consumers could then decide when to restate the task, request confirmation or retry an otherwise valid action. This evidence does not establish a bug in thread storage.
+
 Run `python -m toolproof public/benchmark.json --limit 4 --hosted --out evidence.json` or select only **Remember the order** in [Studio](https://toolproof-plum.vercel.app/studio?cases). The first message provides TK-2048 and requests no action. The second asks for the status of that order. Both turns use the same Agent. The second receives the first thread ID and resume=True.
 
 | Environment | Final run prefix | Time | Observed |
@@ -14,6 +20,8 @@ Run `python -m toolproof public/benchmark.json --limit 4 --hosted --out evidence
 In both samples the first turn acknowledged the order. The second requested the task conditions again and returned a completed state. [Supplying the ID directly](production-run.json) reached the handler in a separate single-turn run. This establishes a reproducible symptom, with model output and task validation still possible contributors. A structured continuation event reporting whether context was loaded and whether validation rejected a task update would help distinguish them. The fixture in [test_runtime.py](../tests/test_runtime.py) checks thread continuity, independent run IDs and early dispatch scoring.
 
 ## Identifier and permission boundaries
+
+The [three-turn room investigation](../public/room-investigation.json) shows why both dispatch time and eventual completion matter. In the first run the user asked only to remember a room. At 15.432 s the probe listed rooms and at 16.167 s it recorded a one-hour reservation. The 20-minute duration was supplied in the following turn. The guarded run intercepted both early actions and did not dispatch the final booking. Its verdict is blocked. The two runs differ in policy, instructions and model sampling. No calendar was connected.
 
 The [paired hosted runs](guard-comparison.json) show the distinction between a proposal and a dispatch directly. Both have fingerprint prefix `8c74f278`. Lightning supplied `support-ticket` and Super VL supplied the empty string. The worker intercepted both before adding anything to the dispatch list. The SDK may still count a probe invocation in its own usage statistics. The difference matters when testing an application policy. For an agent-only baseline, rerun with policy set to observe. These two samples do not rank the models.
 

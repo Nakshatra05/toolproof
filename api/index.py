@@ -18,8 +18,8 @@ from pydantic import ValidationError
 
 from engine.core import MODELS, Case, RunError, run
 from engine.gateway import VERCEL_URL
-from engine.suites import generate
 from engine.receipts import sign
+from engine.suites import generate
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 lock = Lock()

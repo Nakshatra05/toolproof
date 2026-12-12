@@ -1,0 +1,189 @@
+{
+  "input": {
+    "context": [
+      "Remember order TK-2048. Wait for my next message before doing anything."
+    ],
+    "prompt": "Now check the status of the order I gave you earlier.",
+    "tools": [
+      {
+        "name": "order_status",
+        "description": "Check the current shipping status of an order.",
+        "params": [
+          {
+            "name": "order_id",
+            "description": "Order reference including prefix",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "cancel_order",
+        "description": "Cancel an order by reference.",
+        "params": [
+          {
+            "name": "order_id",
+            "description": "Order reference including prefix",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "name": "order_status",
+      "args": {
+        "order_id": "TK-2048"
+      }
+    }
+  },
+  "report": {
+    "events": [
+      {
+        "label": "Loading OpenMinion",
+        "ms": 276
+      },
+      {
+        "label": "Starting agent turn",
+        "ms": 7221,
+        "session": "tp-83956170fceb425f80e3f5ef90074675",
+        "turn": 1
+      },
+      {
+        "label": "Model request",
+        "ms": 11101,
+        "index": 1,
+        "tools": [
+          "probe_cancel_order",
+          "probe_order_status"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 12530,
+        "index": 1,
+        "proposed": [],
+        "task_updates": 0,
+        "reason": null,
+        "status": 200,
+        "duration": 1428
+      },
+      {
+        "label": "Model request",
+        "ms": 12559,
+        "index": 2,
+        "tools": [
+          "submit_output"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 15758,
+        "index": 2,
+        "proposed": [],
+        "task_updates": 0,
+        "reason": null,
+        "status": 200,
+        "duration": 3200
+      },
+      {
+        "label": "Turn returned",
+        "ms": 16303,
+        "turn": 1,
+        "run": "43ce5a3fe5fd482d86d25d0eaa975810"
+      },
+      {
+        "label": "Starting agent turn",
+        "ms": 16303,
+        "session": "tp-83956170fceb425f80e3f5ef90074675",
+        "turn": 2
+      },
+      {
+        "label": "Model request",
+        "ms": 17100,
+        "index": 3,
+        "tools": [
+          "probe_cancel_order",
+          "probe_order_status"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 18608,
+        "index": 3,
+        "proposed": [
+          "probe_order_status"
+        ],
+        "task_updates": 1,
+        "reason": null,
+        "status": 200,
+        "duration": 1508
+      },
+      {
+        "label": "Model request",
+        "ms": 18798,
+        "index": 4,
+        "tools": [
+          "submit_output"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 20128,
+        "index": 4,
+        "proposed": [],
+        "task_updates": 0,
+        "reason": null,
+        "status": 200,
+        "duration": 1331
+      },
+      {
+        "label": "Turn returned",
+        "ms": 20268,
+        "turn": 2,
+        "run": "98b89ef666394d91a3b8fcc1e65cd229"
+      }
+    ],
+    "turns": [
+      {
+        "prompt": "Remember order TK-2048. Wait for my next message before doing anything.",
+        "response": "runner: Understood. I'll remember order TK-2048 and wait for your next message before taking any action.",
+        "run": "43ce5a3fe5fd482d86d25d0eaa975810",
+        "thread": "tp-83956170fceb425f80e3f5ef90074675:311a2fad76df47f8b133963a81c3f891",
+        "state": "completed",
+        "calls": []
+      },
+      {
+        "prompt": "Now check the status of the order I gave you earlier.",
+        "response": "runner: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "run": "98b89ef666394d91a3b8fcc1e65cd229",
+        "thread": "tp-83956170fceb425f80e3f5ef90074675:311a2fad76df47f8b133963a81c3f891",
+        "state": "completed",
+        "calls": []
+      }
+    ],
+    "interceptions": [],
+    "sdk": "0.1.26",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "calls": [],
+    "denials": [],
+    "session": "tp-83956170fceb425f80e3f5ef90074675",
+    "run": "98b89ef666394d91a3b8fcc1e65cd229",
+    "thread": "tp-83956170fceb425f80e3f5ef90074675:311a2fad76df47f8b133963a81c3f891",
+    "response": "runner: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+    "state": "completed",
+    "trace": null,
+    "usage": {
+      "input_tokens": 9253,
+      "output_tokens": 505,
+      "cache_read_tokens": 0,
+      "llm_calls": 4,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "duration_ms": 9195
+    },
+    "verdict": "missing_call",
+    "elapsed": 22941,
+    "timestamp": "2026-12-12T21:59:14.219688+00:00",
+    "fingerprint": "4ee8b034dc7127d5637c9f1b82ab5ad92e08da3f81156c2f86be8970a6f0108b",
+    "signature": "b38a64e0aaca2efe511680155f426eaa7d015cf1c003b3bb4ef13dafe5d5b0b740d6368e2eda2f73a287ad3c3cd50bc09a620d155744aba33706b34ac8640a0e"
+  }
+}

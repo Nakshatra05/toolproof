@@ -104,6 +104,24 @@ export function matched(items: Attempt[], models: string[]) {
     ),
   );
 }
-export function pairResults(samples: Run[]) {
-  return samples.reduce((n, r) => n + Number(r.report.verdict === "pass"), 0);
+export function variance(items: Attempt[]) {
+  const groups = new Map<string, Set<string>>();
+  const tally = new Map<string, number>();
+  const key = (x: Attempt) =>
+    JSON.stringify([x.case, x.model, x.report?.sdk, x.report?.fingerprint]);
+  for (const t of items) {
+    if (!t.report) continue;
+    const id = key(t);
+    const set = groups.get(id) || new Set<string>();
+    set.add(t.report.verdict);
+    groups.set(id, set);
+    tally.set(id, (tally.get(id) || 0) + 1);
+  }
+  const total = Array.from(tally.values()).filter((n) => n > 1).length;
+  const changed = Array.from(groups.values()).filter((v) => v.size > 1).length;
+  return {
+    total,
+    changed,
+    unstable: (item: Attempt) => (groups.get(key(item))?.size || 0) > 1,
+  };
 }

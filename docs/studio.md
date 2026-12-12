@@ -11,6 +11,8 @@
 
 ## Import a tool
 
+For a public repository, open **Discover tools on GitHub**, enter `owner/repository`, and choose **Find files**. The browser contacts the GitHub API without a token. The default branch is searched for up to 40 candidate JSON files under 20 KB. Select a file to read the specific blob revision. The importer extracts supported declarations and never runs repository code. A candidate may be unrelated JSON. Large, private or rate-limited repositories can use the local file picker.
+
 Choose **Generate suite** and paste an OpenAI function array, an MCP tools list or Toolproof's native array. All inputs must be required string, boolean, integer or number fields. Use lowercase snake case and include a tool description. Optional fields, enums, nested objects and constrained values need manual conversion. Review every generated example for business meaning before running. Template generation uses no model and can also run locally.
 
 ```json
@@ -43,9 +45,26 @@ The default policy is `observe`. Under `guard`, the runner instructs the model t
 
 ## Reading the numbers
 
+**Compare policies** runs the same task four times in the order observe, guard, guard, observe. Each has its own session. The card groups all comparable history in the current view by model, SDK version and input except policy. Clear or export old data first to isolate a single experiment. The guard now also stops every attempted dispatch during a context-only turn. The final message is still judged separately, and stopping an early action cannot guarantee the final one.
+
 Pass rate and mean elapsed time cover completed reports in the selected view, including mismatches. The chart shows the last 24 by timestamp from left to right. Height measures total elapsed time. Green marks a pass. Peach marks other verdicts. Hover for details. The per-tool table groups by expected action. Model comparison uses the latest result per model for each fingerprint shared by all models in the view. Compare SDK versions, host conditions, retries and sample size before interpreting differences. Recorded runs are selected examples, including slower local routes. They do not estimate general performance.
 
-Studio retains up to 100 completed runs and saved suites in browser storage, subject to quota. Imported reports stay in page memory. Clear history and remove saved suites on shared computers. Links embed a compressed, unsigned report after the URL fragment. Anyone with the link can copy or change it. Links cannot be revoked. Never share sensitive data. The reader validates structure and limits decoded size to 120 KB. Use JSON for larger reports.
+Studio retains up to 100 completed runs and saved suites in browser storage, subject to quota. Imported reports stay in page memory. Clear history and remove saved suites on shared computers. Links embed a compressed snapshot after the URL fragment. Anyone with the link can read it. Links cannot be revoked. The viewer verifies individual signed reports. The choice of records in a dashboard is unsigned. The reader validates structure and limits decoded size to 120 KB for one report or 400 KB for a dashboard. Use JSON for larger exports.
+
+## Encrypted projects
+
+1. Open **Workspace** and enter a project name. Choose **Create new key**. Save the 64-character key in a password manager before closing the page.
+2. Choose **Save to cloud** after making changes. The snapshot includes saved suites and My runs. Imported files and public recordings are excluded. Both the local workspace and the cloud copy persist independently.
+3. On another device, enter the key and choose **Open project**. Confirm before replacing local content. If the project changed in another tab, export your changes before reopening. Revision checks prevent stale overwrites.
+4. Delete the cloud copy from Workspace if it is no longer needed. This leaves local data intact. A lost key cannot be recovered by the service.
+
+This is capability-based access. Every holder of the key has the same read, update and deletion rights. The browser derives separate AES-GCM encryption and bearer authentication material using HKDF. A fresh nonce is used for each save. The cloud endpoint receives the encrypted snapshot and a derived credential. It hashes that credential to address an object in a private Vercel Blob store. The project key is held in page memory. Browser storage for ordinary Studio history is unencrypted. Do not use this product for confidential inputs. Cloud encryption does not change how model inference works.
+
+## Deployment
+
+The local Vite and FastAPI setup supports inference and analysis. The cloud and daily routes additionally need the deployed Node functions and a private Blob store with `BLOB_READ_WRITE_TOKEN`. Configure a production-only random `CRON_SECRET` for the daily synthetic lookup or remove the cron entry. The daily worker uses `VERCEL_PROJECT_PRODUCTION_URL`. See the [collection notes](observatory.md).
+
+To operate a separate signer, generate a fresh Ed25519 key and store its 32-byte private seed as 64 hex characters in a sensitive, production-only `TP_SIGNING_SEED`. Pin the matching public key in [the web verifier](../src/trust.ts) and [the CLI verifier](../scripts/verify.py). Keep the existing verification key available for historical reports when rotating. The included dataset is signed against the original release key where present. A fork should keep that key for its upstream fixtures. Without a signing seed, new results are unsigned. The runner never receives signing or Blob credentials in its model subprocess.
 
 ## GitHub Actions
 

@@ -5,6 +5,7 @@
 <p align="center"><a href="https://toolproof-plum.vercel.app">Website</a> · <a href="https://toolproof-plum.vercel.app/lab">Open the lab</a> · <a href="https://toolproof-plum.vercel.app/walkthrough.mp4">Watch two runs (84s)</a> · <a href="docs/runtime.md">Runtime findings</a></p>
 
 [![Check](https://github.com/Nakshatra05/toolproof/actions/workflows/check.yml/badge.svg)](https://github.com/Nakshatra05/toolproof/actions/workflows/check.yml)
+[![Toolproof benchmark](public/coverage.svg)](https://toolproof-plum.vercel.app/benchmarks)
 
 **A support agent asked for a ticket number after it had already tried to close the ticket.** In [this recorded run](public/ticket-run.json), the read-only handler received `close_ticket(ticket_id="absent")` at 19.87 seconds. The final reply asked for the missing reference. A reviewer reading the reply alone could miss the call.
 
@@ -12,9 +13,31 @@ Toolproof gives agent developers a way to turn incidents like that into repeatab
 
 The probes have no connection to your ticketing system, order database or calendar. You can test cancellation and deletion routing without changing production data.
 
+## [Reliability Observatory](https://toolproof-plum.vercel.app/benchmarks)
+
+**[Why did a time question trigger a ticket closure?](https://toolproof-plum.vercel.app/benchmarks?run=88a5231172944cd98076f293ee3405a2)** An agent was asked for the time in Tokyo. It dispatched `close_ticket(ticket_id="absent")` to a read-only probe. This signed trace is a particularly clear example of an unwanted action.
+
+| Initial public collection | Observed |
+|---|---:|
+| Cases with a completed report | 36 of 36 |
+| Attempts returning a report | 66 of 82 |
+| Dispatch contracts passed | 38 of 66 |
+| No-call tasks with an unwanted dispatch | 8 of 28 |
+| Repeated cases that changed verdict on the same model and SDK | 8 of 29 |
+
+The 16 unavailable attempts are excluded from dispatch scores. The dataset includes two targeted retries and only one completed cross-model pair. It measures this particular agent configuration. It cannot rank models.
+
+Browse every finalized observation in the public collection. Choose a case on the map, open its trace, replay the exchange and check the signature. The archive separates provider availability from dispatch accuracy. [Download the dataset](public/observations.json) or [reproduce the measurements](docs/observatory.md).
+
+**[Case 23 · A booking before permission](https://toolproof-plum.vercel.app/studio?room)** shows the failure and the limits of a fix. “Remember room Snow” triggered a 60-minute booking attempt before the user specified 20 minutes. A policy stopped both early actions in the next run. The requested final action still failed. Both reports are signed.
+
+```bash
+python scripts/verify.py public/room-investigation.json
+```
+
 ## [Open Studio](https://toolproof-plum.vercel.app/studio)
 
-[Watch the narrated investigation (2 min 20 s)](https://toolproof-plum.vercel.app/studio.mp4) · Recorded events from actual runs with shortened waits, synthetic narration and a CLI comparison.
+[Watch the narrated investigation (2 min 52 s)](https://toolproof-plum.vercel.app/studio.mp4) · Recorded events from actual runs with shortened waits, synthetic narration and a CLI comparison.
 
 ### [Same request, two intercepted calls](https://toolproof-plum.vercel.app/studio?compare)
 
@@ -33,7 +56,10 @@ Start with the **Recorded** ticket trace. Select **Call** to see the invented id
 | Exercise wait instructions, conflicting tools and missing fields | Browse [36 curated cases](public/benchmark.json) across six domains. |
 | Check multi-turn behaviour | Try **Remember the order**. A [two-turn trace](docs/continued-run.json) kept the same thread but missed the required call. |
 | Compare model routes | Select two models for one or more cases. Inspect matched fingerprints, elapsed time, expected actions and individual events. |
-| Share evidence | Export JSON, a PDF or a self-contained report link. Links are unsigned and readable by anyone who receives them. |
+| Share evidence | Export JSON, PDF or a self-contained report or dashboard link. The viewer verifies signed hosted reports. Anyone with a link can read its contents. |
+| Save a private project | Use Workspace to make an encrypted cloud copy of suites and run history. Retain the access key. |
+| Discover compatible tools | In Generate suite, choose a public GitHub repository, load a small JSON definition, then review the generated tests. |
+| Test a policy | Compare two observations and two guarded runs, including early-action stops and invented identifiers. |
 | Prevent regressions | Run a suite with the Python CLI or the [reusable GitHub Action](action.yml). |
 
 See the [Studio guide and workflow example](docs/studio.md) for schema limits, scoring, sharing and CI. The [recorded dataset](public/recordings.json) contains selected real runs, separate from browser history. The 36 inputs are test specifications. No completion rate is implied for that corpus.
@@ -176,7 +202,7 @@ To opt into Vercel as an additional route, confirm the team can use Vercel AI Ga
 
 Free endpoints have variable capacity and quotas. The hosted service limits concurrent jobs and requests per instance. These are local limits, not a global abuse or spending control. Use a shared rate limiter, authentication and an approved inference endpoint before an organizational rollout. Temporary directories isolate SDK state, not untrusted code. The service accepts declarative schemas only. Do not use real customer identifiers, secrets or personal data. Clear browser history from the lab after working on a shared device.
 
-The next priorities are nested schema support, a portable corpus of anonymized failure cases and comparisons across pinned runtime versions. Contributions should include a minimal non-sensitive JSON case, a failing test or trace, and the expected behaviour.
+For full-feature deployment, see [workspace storage and signature setup](docs/studio.md#deployment). The next priorities are nested schemas and comparisons across pinned runtime versions. Contributions should include a minimal non-sensitive case, a failing test or trace, and the expected behaviour.
 
 ## License and dependencies
 

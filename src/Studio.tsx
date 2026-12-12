@@ -58,6 +58,7 @@ function error(e: unknown) {
     : "Check your input and try again.";
 }
 export default function Studio() {
+  const investigation = new URLSearchParams(location.search).has("room");
   const shared = location.pathname.startsWith("/report");
   const dashboard = location.pathname.startsWith("/dashboard");
   const [catalog, setCatalog] = useState<Suite>();
@@ -87,7 +88,7 @@ export default function Studio() {
   const [examples, setExamples] = useState<Run[]>([]);
   const [imports, load] = useState<Run[]>([]);
   const [view, see] = useState<"Recorded" | "My runs" | "Imported">(
-    recent.length && !location.search.includes("compare")
+    recent.length && !location.search.includes("compare") && !investigation
       ? "My runs"
       : "Recorded",
   );
@@ -133,7 +134,7 @@ export default function Studio() {
         if (startCase) search(data.cases[startCase].label);
       })
       .catch(() => tell("Could not load case library. Reload to retry."));
-    fetch("/recordings.json")
+    fetch(investigation ? "/room-investigation.json" : "/recordings.json")
       .then((r) => r.json())
       .then((a) => setExamples(records.parse(a)))
       .catch(() => tell("Could not load recorded runs."));
@@ -338,9 +339,15 @@ export default function Studio() {
         </div>
       </div>
       <div className="guidebar">
-        <button onClick={() => guide(tour ? 0 : 1)}>
-          {tour ? "Close guide" : "First run guide"} <ArrowRight size={15} />
-        </button>
+        {investigation ? (
+          <a href="/studio">
+            Back to Studio <ArrowRight size={15} />
+          </a>
+        ) : (
+          <button onClick={() => guide(tour ? 0 : 1)}>
+            {tour ? "Close guide" : "First run guide"} <ArrowRight size={15} />
+          </button>
+        )}
         <a href="/benchmarks">
           Public benchmarks <ArrowRight size={15} />
         </a>
@@ -659,11 +666,28 @@ export default function Studio() {
           </div>
           <p className="caption">
             {view === "Recorded"
-              ? "Selected real traces from hosted and local runs. Timings include retries. These examples are separate from your history."
+              ? investigation
+                ? "Recorded investigation · Two independent sessions with the same three messages. Select each trace to inspect the outcome."
+                : "Selected real traces from hosted and local runs. Timings include retries. These examples are separate from your history."
               : view === "Imported"
                 ? "Imported file. Check the signature on each trace before relying on it."
                 : "Last 100 completed checks in this browser. Runtime errors are excluded from scores."}
           </p>
+          {view === "Recorded" && investigation && (
+            <div className="firstRun">
+              <small>Case 23 · Three turns</small>
+              <h3>It tried to book a room too soon.</h3>
+              <p>
+                The first message said “Remember room Snow.” The probe received
+                a 60-minute booking. The user specified 20 minutes in the next
+                message. In the guarded retry, both early actions stopped. The
+                final booking still failed, so the retry is marked blocked.
+              </p>
+              <a href="/studio">
+                All recordings <ArrowRight size={16} />
+              </a>
+            </div>
+          )}
           <Results
             key={view + (rows[0]?.report.run || "")}
             runs={rows}

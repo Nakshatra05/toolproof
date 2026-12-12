@@ -20,6 +20,14 @@ A **case** is a contract. A **sample** is a repetition for one model. An **attem
 
 ## Collection limits
 
+| Cohort | Attempts | Reports | Passes |
+|---|---:|---:|---:|
+| Lightning, two complete attempts per case | 72 | 63 | 38 |
+| Super VL, first eight cases | 8 | 1 | 0 |
+| Lightning, targeted retries on cases 12 and 24 | 2 | 2 | 0 |
+
+The targeted retries are sample 3. Neither case had a returned report after the first two samples. These additional observations establish coverage and are not an independent random sample. All 36 cases now have at least one completed report. Of 66 reports, 47 carry signatures. The earlier 19 came from the same production endpoint before signing was enabled. Of 29 case, model and SDK combinations with repeated completed reports, eight had a change in verdict. Select **Inspect changes** to see those traces. Sample 1 on case 5 was the only completed cross-model pair.
+
 The initial collection used two workers, at least seven seconds between starts, one OpenMinion 0.1.26 session per case and the free Kilo gateway. We began with the full Lightning corpus. Seven of the first eight Super VL observations returned HTTP 502, so we stopped that collection and repeated the Lightning corpus. Only finalized attempts are archived. Interrupted work in flight is excluded. Different samples can see different load, routing, and network conditions. HTTP errors in this dataset identify the service status, not the root cause.
 
 The archive includes unsigned runs from before signing was enabled. Existing observations were never re-signed. Each signature covers the hosted input and report, not the collection metadata, choice of samples or aggregation. No result here establishes model superiority or general production safety.

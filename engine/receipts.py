@@ -1,6 +1,7 @@
 """Sign only observations returned by the controlled runtime."""
 
 import os
+
 import rfc8785
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 

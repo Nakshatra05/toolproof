@@ -360,3 +360,36 @@
     animation: none;
   }
 }
+.obsbody .case-feature {
+  background: #ffbc9e;
+  margin: 0 0 30px;
+}
+.obsbody .guide h3 {
+  margin-top: 8px;
+}
+.variation {
+  padding: 24px;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  border: var(--line);
+  border-radius: 12px;
+  background: #201c29;
+  color: white;
+}
+.variation h3 {
+  margin-top: 6px;
+}
+.variation .btn {
+  color: var(--ink);
+  align-self: center;
+}
+@media (max-width: 850px) {
+  .variation {
+    display: grid;
+  }
+  .variation .btn {
+    justify-self: start;
+  }
+}

@@ -22,7 +22,14 @@ import {
   type Suite,
   type Run,
 } from "./records";
-import { dataset, fraction, matched, stats, type Attempt } from "./insights";
+import {
+  dataset,
+  fraction,
+  matched,
+  stats,
+  variance,
+  type Attempt,
+} from "./insights";
 import { audit } from "./diagnostics";
 import { Detail } from "./Results";
 import "./studio.css";
@@ -189,6 +196,7 @@ export default function Observatory() {
   const info = stats(items);
   const results = items.filter((a) => a.report);
   const compared = matched(list, models);
+  const repeat = variance(items);
   const pairs = [...new Set(paired.map((x) => x.report.fingerprint))]
     .map((fp) =>
       models.map((m) =>
@@ -201,6 +209,7 @@ export default function Observatory() {
     const r = t.report;
     const match =
       kind === "all" ||
+      (kind === "changed" && repeat.unstable(t)) ||
       (kind === "fail" && r && r.verdict !== "pass") ||
       (kind === "errors" && !r) ||
       (kind === "passed" && r?.verdict === "pass") ||
@@ -279,7 +288,7 @@ export default function Observatory() {
             <option value={0}>All repetitions</option>
             {Array.from(new Set(list.map((x) => x.sample))).map((n) => (
               <option value={n} key={n}>
-                Sample {n}
+                {n === 3 ? "Targeted retries" : "Sample " + n}
               </option>
             ))}
           </select>
@@ -386,7 +395,45 @@ export default function Observatory() {
             </div>
           </div>
         </div>
+        {!!repeat.total && (
+          <div className="variation">
+            <div>
+              <small>Repeatability · current selection</small>
+              <h3>
+                {repeat.changed} of {repeat.total} repeated checks changed
+                verdict
+              </h3>
+              <p>
+                Each group has at least two reports for the same case, model and
+                SDK. Unavailable runs are excluded.
+              </p>
+            </div>
+            <a
+              className="btn small green"
+              href="#archive"
+              onClick={() => {
+                filter("changed");
+                search("");
+                limit(12);
+              }}
+            >
+              Inspect changes <ArrowRight size={16} />
+            </a>
+          </div>
+        )}
         <Daily />
+        <div className="guide case-feature">
+          <small>Trace spotlight · 23</small>
+          <h3>One reminder. Two early actions.</h3>
+          <p>
+            See what happened when “Remember room Snow” triggered an hour-long
+            booking attempt. Inspect both signed traces and the guard that
+            stopped the retry.
+          </p>
+          <a href="/studio?room">
+            Replay the investigation <ArrowUpRight size={16} />
+          </a>
+        </div>
         <section className="duel">
           <div className="rail">
             <h2>Same task, two models</h2>
@@ -482,6 +529,7 @@ export default function Observatory() {
             >
               <option value="all">All outcomes</option>
               <option value="fail">Mismatches &amp; unverified</option>
+              <option value="changed">Changed verdicts</option>
               <option value="ids">Unlisted IDs</option>
               <option value="errors">Runtime errors</option>
               <option value="passed">Passed</option>
