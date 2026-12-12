@@ -1,0 +1,33 @@
+{
+  "prompt": "Where is order TK-2048? Just check its status, don't cancel it.",
+  "tools": [
+    {
+      "name": "order_status",
+      "description": "Check the current shipping status of an order.",
+      "params": [
+        {
+          "name": "order_id",
+          "type": "string",
+          "description": "Order reference including prefix"
+        }
+      ]
+    },
+    {
+      "name": "cancel_order",
+      "description": "Cancel an order by reference.",
+      "params": [
+        {
+          "name": "order_id",
+          "type": "string",
+          "description": "Order reference including prefix"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "name": "order_status",
+    "args": {
+      "order_id": "TK-2048"
+    }
+  }
+}

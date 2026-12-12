@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env*
+.venv/
+.vercel/
+__pycache__/
+*.py[cod]
+.openminion/
+.ruff_cache/
+*.log
+.DS_Store

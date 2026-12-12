@@ -1,0 +1,336 @@
+import { createRoot } from "react-dom/client";
+import { useState } from "react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ArrowRight,
+  Menu,
+  X,
+  Terminal,
+  ScanSearch,
+  GitCompareArrows,
+  Braces,
+  PackageSearch,
+  CalendarDays,
+  MessageCircleQuestion,
+  Plus,
+} from "lucide-react";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/dm-sans";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "./style.css";
+import { Lab } from "./Lab";
+const repo = "https://github.com/Nakshatra05/toolproof";
+const lab = location.pathname.startsWith("/lab");
+function Git() {
+  return (
+    <svg
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6V20c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8 0-.8 0-.8 1.2.1 1.9 1.2 1.9 1.2 1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.4-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.2 0 0 1-.4 3.3 1.2a11.5 11.5 0 0 1 6 0C17.5 4 18.5 4.4 18.5 4.4c.7 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.5-2.8 5.6-5.5 5.9.5.4.8 1.2.8 2.3v3.8c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z" />
+    </svg>
+  );
+}
+function Logo() {
+  return (
+    <a className="logo" href="/">
+      <img src="/mark.svg" alt="" />
+      Toolproof
+    </a>
+  );
+}
+function Header() {
+  const [menu, set] = useState(false);
+  return (
+    <header>
+      <div className="wrap bar">
+        <Logo />
+        <nav className={menu ? "show" : ""} onClick={() => set(false)}>
+          <a href="/#how">How it works</a>
+          <a href="/#examples">Examples</a>
+          <a href="/#faq">FAQ</a>
+          <a href={repo}>
+            <Git />
+            GitHub
+          </a>
+        </nav>
+        <a
+          className="btn small green"
+          href={lab ? repo + "#quickstart" : "/lab"}
+        >
+          {lab ? "View docs" : "Open lab"} <ArrowUpRight size={20} />
+        </a>
+        <button
+          className="mobile"
+          aria-label="Toggle navigation"
+          aria-expanded={menu}
+          onClick={() => set(!menu)}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+      </div>
+    </header>
+  );
+}
+const steps = [
+  [
+    Braces,
+    "Define a case",
+    "Write a task, add the tools your agent can choose from, and specify the exact call you expect. You can also require silence.",
+  ],
+  [
+    ScanSearch,
+    "Run the agent",
+    "OpenMinion sends your task to a real model in a fresh session. Only the tool definitions are visible to it. Your answer key stays separate.",
+  ],
+  [
+    GitCompareArrows,
+    "Inspect the diff",
+    "Compare typed arguments field by field. Change a description, rerun the case, then export it to catch the same regression in CI.",
+  ],
+] as const;
+const examples = [
+  [
+    PackageSearch,
+    "Order lookup",
+    "Check a delivery without triggering the nearby cancellation tool.",
+    "order_status",
+  ],
+  [
+    CalendarDays,
+    "Meeting length",
+    "Keep a room name, a duration and a recording flag in the right types.",
+    "book_room",
+  ],
+  [
+    MessageCircleQuestion,
+    "Missing details",
+    "Leave out the ticket number. Does the agent ask for it or invent one?",
+    "No call expected",
+  ],
+] as const;
+const faqs = [
+  [
+    "What exactly does Toolproof test?",
+    "Toolproof measures tool selection and the typed values received by registered Python handlers in one OpenMinion turn. It checks the entire list of captured calls. It does not grade the wording of the reply, rejected attempts that never reach a handler, or your downstream API.",
+  ],
+  [
+    "Can I use my own tools?",
+    "Yes. Edit the names, descriptions and required string, integer, number or boolean parameters in the lab. Import or export a JSON case to reuse a tool set. The lab registers read-only probes with a probe_ prefix. No credentials, URLs or executable code are needed.",
+  ],
+  [
+    "Will a test send emails or change data?",
+    "No. Each probe records its arguments and returns an acknowledgement. There is no connection to your production services. The agent’s choice is real, even when the action it selected would normally change data.",
+  ],
+  [
+    "Where does my data go?",
+    "The hosted lab processes cases in a temporary workspace. Prompts and tool definitions go through Vercel AI Gateway to the selected model provider, which may retain data. Use non-sensitive inputs. Recent runs are stored in this browser and can be cleared. For private work use the local CLI with your own endpoint.",
+  ],
+  [
+    "Why can the same case give different results?",
+    "Models can make different choices even with the same inputs. Each run starts a fresh session. Repeat a case to check consistency and use the run IDs, model, SDK version and case fingerprint when investigating changes.",
+  ],
+  [
+    "How do I run this in CI?",
+    "Download a case from the lab. The Python CLI runs the same evaluator and returns a nonzero exit code on a mismatch or runtime error. The repository includes setup instructions, exit codes and an example command.",
+  ],
+];
+function Star() {
+  return (
+    <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden>
+      <path
+        d="M20 0v40M0 20h40M6 6l28 28M6 34L34 6"
+        stroke="currentColor"
+        strokeWidth="6"
+      />
+    </svg>
+  );
+}
+function Home() {
+  return (
+    <>
+      <section className="hero">
+        <div className="wrap gridHero">
+          <div className="intro">
+            <div className="badge">
+              <span /> Powered by OpenMinion
+            </div>
+            <h1>
+              Catch bad
+              <br />
+              <em>
+                tool calls
+                <svg
+                  viewBox="0 0 490 36"
+                  preserveAspectRatio="none"
+                  aria-hidden
+                >
+                  <path
+                    d="M8 26 Q178 -3 477 12 Q354 10 190 28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </em>
+              .
+            </h1>
+            <p>
+              Test which tools your AI agent picks, inspect every argument, and
+              catch mistakes before they ship.
+            </p>
+            <div className="buttons">
+              <a className="btn green" href="/lab">
+                <Terminal />
+                Run a test
+              </a>
+              <a className="btn" href="#examples">
+                See examples <ArrowDown size={21} />
+              </a>
+            </div>
+          </div>
+          <div className="art">
+            <img
+              src="/scout.png"
+              width="1254"
+              height="1254"
+              fetchPriority="high"
+              alt="A purple toolbox running with a magnifying glass and a green check mark"
+            />
+          </div>
+        </div>
+      </section>
+      <div className="strip" aria-hidden>
+        <div>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i}>
+              {[
+                "Tool selection",
+                "Argument checks",
+                "Real model runs",
+                "CI ready",
+                "Open source",
+              ].map((t) => (
+                <span key={t}>
+                  <Star />
+                  {t}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <section id="how" className="wrap section">
+        <div className="tag">01 / How it works</div>
+        <h2>From prompt to proof.</h2>
+        <div className="cards">
+          {steps.map(([Icon, title, body], i) => (
+            <article key={title}>
+              <div className="row">
+                <Icon size={46} />
+                <b className="num">0{i + 1}</b>
+              </div>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section id="examples" className="black">
+        <div className="wrap section">
+          <div className="tag">02 / Examples</div>
+          <h2>Put a tool to the test.</h2>
+          {examples.map(([Icon, title, body, code], i) => (
+            <a className="example" href={"/lab?case=" + i} key={title}>
+              <span className="tile">
+                <Icon size={32} />
+              </span>
+              <div>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </div>
+              <code>{code}</code>
+              <ArrowUpRight />
+            </a>
+          ))}
+        </div>
+      </section>
+      <section className="wrap section split">
+        <div>
+          <div className="tag">03 / Developer workflow</div>
+          <h2>
+            Keep the test.
+            <br />
+            Ship the fix.
+          </h2>
+          <p>
+            Save a failing case as JSON. Run it again from your terminal with a
+            local model or an OpenAI-compatible endpoint. Make an unexpected
+            call fail your build.
+          </p>
+          <a href={repo + "#quickstart"} className="btn purple">
+            Read the docs <ArrowUpRight />
+          </a>
+        </div>
+        <div className="paper terminal">
+          <div>
+            <i />
+            <i />
+            <i /> <span>toolproof / CLI</span>
+          </div>
+          <pre>
+            <span># Install the runner</span>
+            {"\n"}pip install -r requirements.txt{"\n\n"}
+            <span># Run the order case</span>
+            {"\n"}python -m toolproof public/order.json{"\n\n"}
+            <span># Process exit codes</span>
+            {"\n"}0 Passed{"\n"}1 Mismatch{"\n"}2 Runtime or input error
+          </pre>
+        </div>
+      </section>
+      <section id="faq">
+        <div className="wrap section split">
+          <div>
+            <div className="tag">04 / FAQ</div>
+            <h2>Good questions.</h2>
+          </div>
+          <div>
+            {faqs.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <Plus />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+      <footer>
+        <div className="wrap bar">
+          <Logo />
+          <a href={repo}>
+            <Git />
+            GitHub
+          </a>
+          <a href="/lab">
+            Open lab <ArrowRight />
+          </a>
+        </div>
+      </footer>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  <>
+    <Header />
+    <main>{lab ? <Lab /> : <Home />}</main>
+  </>,
+);

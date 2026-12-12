@@ -1,0 +1,273 @@
+.lab {
+  padding: 32px 0 75px;
+  max-width: 1200px;
+}
+.lab > div:first-of-type {
+  margin: 14px 0 30px;
+}
+.lab button:not(.btn),
+.back {
+  font-size: 14px;
+}
+.lab button:not(.btn):hover,
+.back:hover {
+  text-decoration: underline;
+}
+.lab button:not(.btn) svg {
+  width: 17px;
+}
+.labgrid {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.lab .paper {
+  padding: 27px;
+  min-width: 0;
+  margin: 0;
+}
+.lab h3 {
+  font-size: 28px;
+}
+.lab h4,
+label {
+  font-weight: 750;
+  font-size: 16px;
+  margin: 0;
+}
+label {
+  display: block;
+  margin-top: 22px;
+}
+input,
+textarea,
+select {
+  width: 100%;
+  display: block;
+  font:
+    500 15px/1.4 "DM Sans Variable",
+    sans-serif;
+  border: 2px solid;
+  border-radius: 7px;
+  padding: 11px;
+  margin: 7px 0;
+  background: var(--paper);
+  color: var(--ink);
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  min-height: 104px;
+  margin-bottom: 25px;
+}
+select {
+  cursor: pointer;
+}
+.row select {
+  width: auto;
+}
+.tool {
+  background: #f7f2ff;
+  padding-inline: 15px;
+  margin-top: 10px;
+  border: 2px solid;
+  border-radius: 8px;
+}
+.tool summary,
+.lab summary {
+  padding-block: 14px;
+  font-size: 15px;
+}
+.lab code,
+.lab pre {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.tool[open] {
+  padding-bottom: 16px;
+}
+.tool label {
+  margin-top: 7px;
+}
+.tool .row {
+  margin-top: 15px;
+}
+.typed,
+.arg input,
+.runner select {
+  font: 500 14px var(--mono);
+}
+.arg {
+  margin: 17px 0;
+}
+.arg .row input {
+  margin: 0;
+}
+.actions {
+  display: flex;
+  gap: 20px;
+}
+.lab p {
+  font-size: 15px;
+  margin: 15px 0 0;
+  line-height: 1.5;
+}
+.runner {
+  background: var(--lilac);
+}
+.runner select {
+  margin: 18px 0;
+}
+.runner .btn {
+  width: 100%;
+}
+.runner p {
+  font-size: 13px;
+}
+.right {
+  min-width: 0;
+  scroll-margin: 24px;
+}
+.lab .report {
+  margin-top: 25px;
+  overflow-wrap: anywhere;
+}
+.lab .history {
+  margin-top: 32px;
+}
+.history > button {
+  border-top: 1px solid;
+  width: 100%;
+  padding: 15px 0;
+  text-align: left;
+}
+.history p {
+  margin-bottom: 18px;
+}
+.history span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  flex: 1;
+}
+.history b {
+  text-transform: uppercase;
+}
+.history time {
+  font-weight: 500;
+  min-width: max-content;
+}
+.status {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  font: 600 16px var(--mono);
+  border: 2px solid;
+  border-radius: 7px;
+  margin-top: 20px;
+}
+.salmon,
+.error {
+  background: #ffbea7;
+}
+.error,
+.compare {
+  padding: 12px;
+  border-radius: 8px;
+}
+.result h4 {
+  margin-top: 20px;
+}
+.result .reply {
+  margin-top: 6px;
+}
+.diff {
+  border: 2px solid;
+  border-radius: 8px;
+  margin: 18px 0;
+  overflow: hidden;
+}
+.diff > div,
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.diff > div + div {
+  border-top: 1px solid;
+}
+.diff > div > * {
+  padding: 10px;
+}
+.diff > div > * + * {
+  border-left: 1px solid;
+}
+.diff b {
+  font-size: 14px;
+  background: #f5f4ed;
+}
+.compare {
+  background: #eee5ff;
+}
+.compare p {
+  margin-top: 5px;
+}
+.stats {
+  gap: 8px;
+  margin: 10px 0 20px;
+}
+.stats div {
+  background: #f6f4ee;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 13px;
+}
+.stats strong {
+  display: block;
+  font: 800 24px var(--title);
+}
+.result details,
+.result details div {
+  margin-bottom: 15px;
+}
+.spin {
+  animation: spin 1s infinite linear;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 899px) {
+  .labgrid {
+    grid-template-columns: 1fr;
+  }
+  .lab {
+    max-width: 650px;
+  }
+  .lab .paper {
+    padding: 19px;
+  }
+  .history time {
+    display: none;
+  }
+  .lab > div:first-of-type {
+    align-items: start;
+    flex-direction: column;
+  }
+  .lab .row {
+    flex-wrap: wrap;
+  }
+  .arg .row {
+    flex-wrap: nowrap;
+  }
+  .arg .row select {
+    padding: 9px 4px;
+  }
+  .lab .arg input {
+    font-size: 12px;
+  }
+}
