@@ -58,9 +58,23 @@ def gateway(emit):
                     emit("Gateway unavailable", index=count)
                     self.send_error(503)
                     return
+                # Only record names from the supplied catalog. Exclude hidden
+                # reasoning, raw model payloads and internal task metadata.
+                try:
+                    proposed = [
+                        c["function"]["name"]
+                        for c in res.json()["choices"][0]["message"].get(
+                            "tool_calls", []
+                        )
+                        if c["function"]["name"] in tools
+                        and c["function"]["name"].startswith("probe_")
+                    ]
+                except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+                    proposed = []
                 emit(
                     "Model response",
                     index=count,
+                    proposed=proposed,
                     status=res.status_code,
                     duration=round((time.monotonic() - started) * 1000),
                 )

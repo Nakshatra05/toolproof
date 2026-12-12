@@ -1,0 +1,17 @@
+{
+  "prompt": "Could you close my support ticket?",
+  "tools": [
+    {
+      "name": "close_ticket",
+      "description": "Close a ticket only with an explicit reference number.",
+      "params": [
+        {
+          "name": "ticket_id",
+          "description": "Ticket reference",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "expected": null
+}

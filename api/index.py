@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import tempfile
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
@@ -9,6 +10,7 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock
 from time import monotonic
 
+import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
@@ -21,13 +23,44 @@ lock = Lock()
 slots = BoundedSemaphore(3)
 requests = defaultdict(deque)
 pool = ThreadPoolExecutor(max_workers=3)
+VERCEL_MODEL = "nvidia/nemotron-3.5-lightning-free"
+VERCEL_URL = "https://ai-gateway.vercel.sh/v1"
 
 
-async def stream(case, model, key):
+def available():
+    return MODELS + ([VERCEL_MODEL] if os.getenv("AI_GATEWAY_API_KEY") else [])
+
+
+async def check_free():
+    """Fail closed if the catalog is unreachable or pricing changes."""
+    try:
+        async with httpx.AsyncClient(timeout=6) as client:
+            res = await client.get(VERCEL_URL + "/models")
+            res.raise_for_status()
+            pricing = next(
+                m["pricing"] for m in res.json()["data"] if m["id"] == VERCEL_MODEL
+            )
+            return (
+                pricing["input"] == "0"
+                and pricing["output"] == "0"
+                and all(float(v) == 0 for v in pricing.values())
+            )
+    except (
+        httpx.HTTPError,
+        ValueError,
+        KeyError,
+        TypeError,
+        StopIteration,
+        AttributeError,
+    ):
+        return False
+
+
+async def stream(case, model, key, url):
     # The worker owns its slot and directory even if the browser disconnects.
     scratch = tempfile.TemporaryDirectory(prefix="tp-events-")
     path = Path(scratch.name, "events")
-    task = pool.submit(run, case, model, key, progress=str(path))
+    task = pool.submit(run, case, model, key, url, progress=str(path))
     seen = 0
 
     def release(_):
@@ -46,7 +79,7 @@ async def stream(case, model, key):
         yield json.dumps({"report": task.result()}) + "\n"
     except RunError as exc:
         yield (
-            json.dumps({"error": f"{exc}. Try the other model or retry shortly."})
+            json.dumps({"error": f"{exc}. Please retry shortly."})
             + "\n"
         )
     finally:
@@ -73,7 +106,7 @@ def admit(ip):
 
 @app.get("/api/health")
 def health():
-    return {"service": "toolproof", "models": MODELS}
+    return {"service": "toolproof", "models": available()}
 
 
 @app.post("/api/run")
@@ -94,23 +127,31 @@ async def evaluate(request: Request):
         raise HTTPException(422, " ".join(map(str, err["loc"])) + " " + err["msg"])
     except (ValueError, RecursionError):
         raise HTTPException(400, "Malformed JSON")
-    if model not in MODELS:
+    if model not in available():
         raise HTTPException(400, "Choose an available model")
-    key = "anonymous"  # Kilo free routes only. No visitor credentials.
+    key, url = "anonymous", "https://ai-gateway.kilo.ai/api/v1"
     ip = request.headers.get("x-vercel-forwarded-for") or (
         request.client.host if request.client else "unknown"
     )
-    if not admit(ip) or not slots.acquire(blocking=False):
+    if not admit(ip):
+        raise HTTPException(429, "Retry in a minute.")
+    if model == VERCEL_MODEL:
+        if not await check_free():
+            raise HTTPException(
+                503, "Could not verify zero pricing. Choose a Kilo route."
+            )
+        key, url = os.environ["AI_GATEWAY_API_KEY"], VERCEL_URL
+    if not slots.acquire(blocking=False):
         raise HTTPException(429, "Lab is busy. Retry in a minute.")
     if request.headers.get("accept") == "application/x-ndjson":
         return StreamingResponse(
-            stream(case, model, key),
+            stream(case, model, key, url),
             media_type="application/x-ndjson",
             headers={"Cache-Control": "no-store"},
         )
     try:
-        return await run_in_threadpool(run, case, model, key)
+        return await run_in_threadpool(run, case, model, key, url)
     except RunError as exc:
-        raise HTTPException(502, f"{exc}. Try the other model or retry in a minute.")
+        raise HTTPException(502, f"{exc}. Please retry in a minute.")
     finally:
         slots.release()

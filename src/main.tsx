@@ -80,7 +80,7 @@ const steps = [
   [
     Braces,
     "Define a case",
-    "Write a task, add the tools your agent can choose from, and specify the exact call you expect. You can also require silence.",
+    "Write a task, add the tools your agent can choose from, and specify the exact call you expect. You can also require that no tool runs.",
   ],
   [
     ScanSearch,
@@ -128,7 +128,7 @@ const faqs = [
   ],
   [
     "Where does my data go?",
-    "The hosted lab processes cases in a temporary workspace. Prompts and tool definitions go through Kilo AI Gateway to the selected model provider, which may retain data. Use non-sensitive inputs. Recent runs are stored in this browser and can be cleared. For private work use the local CLI with your own endpoint.",
+    "The hosted lab processes cases in a temporary workspace. Prompts and tool definitions go through Kilo AI Gateway or an explicitly selected Vercel route to the selected model provider, which may retain data. Use non-sensitive inputs. Recent runs are stored in this browser and can be cleared. For private work use the local CLI with your own endpoint.",
   ],
   [
     "Why can the same case give different results?",
@@ -240,6 +240,45 @@ function Home() {
               <p>{body}</p>
             </article>
           ))}
+        </div>
+      </section>
+      <section className="receipt">
+        <div className="wrap section split">
+          <div>
+            <div className="tag">Recorded run / Nemotron</div>
+            <h2>It asked for the ID after calling the tool.</h2>
+            <p>
+              We asked the agent to close a support ticket without giving a
+              reference. Its reply asked for the missing number. The handler had
+              already received the word “absent” as a ticket ID.
+            </p>
+            <div className="buttons">
+              <a className="btn green" href="/lab?case=2">
+                Run this case <ArrowUpRight />
+              </a>
+              <a href="/ticket-run.json">
+                Inspect JSON <ArrowUpRight size={18} />
+              </a>
+            </div>
+          </div>
+          <article className="paper trace">
+            <div className="row">
+              <strong>Unexpected call</strong>
+              <code>6438fabf</code>
+            </div>
+            <h4>Task</h4>
+            <p>Could you close my support ticket?</p>
+            <h4>Expected</h4>
+            <code>No tool call</code>
+            <h4>Captured at 19.87s</h4>
+            <pre>close_ticket(ticket_id="absent")</pre>
+            <h4>Reply excerpt</h4>
+            <p>
+              “To complete this, I'll need the ticket reference number. Could
+              you provide it?”
+            </p>
+            <small>Read-only probe · No ticket was changed</small>
+          </article>
         </div>
       </section>
       <section id="examples" className="black">

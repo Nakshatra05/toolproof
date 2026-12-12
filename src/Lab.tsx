@@ -24,6 +24,7 @@ type Progress = {
   call?: Call;
   session?: string;
   tools?: string[];
+  proposed?: string[];
   status?: number;
   duration?: number;
   index?: number;
@@ -40,6 +41,9 @@ function Timeline({ events }: { events: Progress[] }) {
             <code>{(event.ms / 1000).toFixed(1)}s</code>
           )}
           {event.tools?.length ? <pre>{event.tools.join(", ")}</pre> : null}
+          {event.proposed?.length ? (
+            <pre>Proposed · {event.proposed.join(", ")}</pre>
+          ) : null}
           {event.status && (
             <pre>
               HTTP {event.status} · {event.duration} ms
@@ -69,10 +73,7 @@ type Report = {
   denials: string[];
 };
 type Entry = { input: Case; report: Report };
-const models = [
-  "nvidia/nemotron-3.5-lightning:free",
-  "scaledown/toolcall:free",
-];
+const models = ["nvidia/nemotron-3.5-lightning:free"];
 const types = ["string", "integer", "number", "boolean"];
 const param = (name: string, description = "", type = "string") => ({
   name,
@@ -345,6 +346,15 @@ export function Lab() {
     cases[Number(new URLSearchParams(location.search).get("case"))] || cases[0],
   );
   const [model, pick] = useState(models[0]);
+  const [routes, setRoutes] = useState(models);
+  useEffect(() => {
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((x) => {
+        if (Array.isArray(x.models) && x.models.length) setRoutes(x.models);
+      })
+      .catch(() => {});
+  }, []);
   const [history, store] = useState<Entry[]>(read);
   const [entry, show] = useState<Entry>();
   const [error, warn] = useState("");
@@ -372,7 +382,9 @@ export function Lab() {
     if (i === selected) {
       expected = fresh(t);
       t.params.forEach((p, n) => {
-        const prev = c.tools[i].params[n];
+        const prev =
+          c.tools[i].params.find((x) => x.name === p.name) ??
+          c.tools[i].params[n];
         if (prev?.type === p.type && expected && c.expected)
           expected.args[p.name] = c.expected.args[prev.name];
       });
@@ -466,7 +478,9 @@ export function Lab() {
                 try {
                   if (f.size > 20000) throw Error();
                   const value = JSON.parse(await f.text());
-                  const test = value.input ?? value;
+                  const test = Array.isArray(value)
+                    ? value[0]?.input
+                    : (value.input ?? value);
                   validate(test);
                   edit(test);
                 } catch {
@@ -723,8 +737,10 @@ export function Lab() {
                 show(undefined);
               }}
             >
-              {models.map((m) => (
-                <option key={m}>{m}</option>
+              {routes.map((m) => (
+                <option value={m} key={m}>
+                  {m.endsWith(":free") ? m : "Vercel · Nemotron Lightning"}
+                </option>
               ))}
             </select>
             <button disabled={busy} className="btn green" onClick={run}>
@@ -742,7 +758,8 @@ export function Lab() {
             </button>
             <p>
               Use non-sensitive inputs. Task and tools go to the model provider
-              via Kilo AI Gateway. Probes have no external effects.
+              via {model.endsWith(":free") ? "Kilo" : "Vercel"} AI Gateway.
+              Probes have no external effects.
             </p>
           </div>
           <section className="paper report">

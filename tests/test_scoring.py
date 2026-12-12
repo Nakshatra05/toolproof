@@ -86,3 +86,40 @@ class Scoring(unittest.TestCase):
                     client.post("/api/run", json={**self.raw, **bad}).status_code, code
                 )
             self.assertEqual(client.post("/api/run", content="{}").status_code, 415)
+
+    def test_runtime_errors_never_pass(self):
+        self.case.expected = None
+        self.assertEqual(
+            score(self.case, {"denials": [], "calls": [], "usage": {"tool_errors": 1}}),
+            "unverified",
+        )
+
+    def test_negative_price_guard(self):
+        from unittest.mock import AsyncMock, patch
+
+        with (
+            patch.dict("os.environ", {"AI_GATEWAY_API_KEY": "fixture"}),
+            patch("api.index.check_free", new=AsyncMock(return_value=False)),
+        ):
+            with TestClient(app) as client:
+                model = client.get("/api/health").json()["models"][-1]
+                self.assertEqual(
+                    client.post(
+                        "/api/run", json={**self.raw, "model": model}
+                    ).status_code,
+                    503,
+                )
+
+    def test_stream(self):
+        from unittest.mock import patch
+
+        with (
+            patch("api.index.run", return_value={"verdict": "pass"}),
+            TestClient(app) as client,
+        ):
+            res = client.post(
+                "/api/run", json=self.raw, headers={"Accept": "application/x-ndjson"}
+            )
+            self.assertEqual(
+                json.loads(res.text.splitlines()[-1])["report"]["verdict"], "pass"
+            )

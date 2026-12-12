@@ -706,3 +706,51 @@ footer .bar a:nth-child(2) {
 .example:nth-child(6) .tile {
   background: #ffc8ad;
 }
+.receipt {
+  background: var(--lilac);
+  border-top: var(--line);
+}
+.receipt h2 {
+  font-size: clamp(40px, 4.4vw, 66px);
+}
+.trace {
+  padding: 27px;
+  align-self: center;
+  transform: rotate(1deg);
+  min-width: 0;
+}
+.trace .row {
+  border-bottom: 2px solid;
+  padding-bottom: 19px;
+}
+.trace strong {
+  background: #ffb290;
+  border: 2px solid;
+  padding: 6px 12px;
+  border-radius: 7px;
+}
+.trace h4 {
+  font: 500 13px var(--mono);
+  text-transform: uppercase;
+  margin: 18px 0 7px;
+  color: #504559;
+}
+.trace p {
+  margin: 0;
+  font-size: 17px;
+}
+.trace pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: 14px;
+  background: var(--ink);
+  color: var(--green);
+  border-radius: 6px;
+  margin: 0;
+}
+.trace small {
+  display: block;
+  border-top: 1px solid;
+  padding-top: 15px;
+  margin-top: 18px;
+}

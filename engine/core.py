@@ -14,7 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-MODELS = ["nvidia/nemotron-3.5-lightning:free", "scaledown/toolcall:free"]
+MODELS = ["nvidia/nemotron-3.5-lightning:free"]
 
 
 class Strict(BaseModel):
@@ -96,6 +96,10 @@ def score(case, observation):
     expected = case.expected
     if observation["denials"]:
         return "blocked"
+    if observation.get("usage", {}).get("tool_errors", 0) or observation.get(
+        "state"
+    ) not in (None, "completed"):
+        return "unverified"
     if expected is None:
         return "unexpected_call" if calls else "pass"
     if not calls:

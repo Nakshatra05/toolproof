@@ -1,0 +1,153 @@
+<p align="center"><img src="public/scout.png" width="190" alt="Toolproof mascot"></p>
+
+<h1 align="center">Toolproof</h1>
+<p align="center"><b>Regression tests for the tools your AI agent actually calls.</b></p>
+<p align="center"><a href="https://toolproof-plum.vercel.app">Website</a> · <a href="https://toolproof-plum.vercel.app/lab">Open the lab</a> · <a href="https://toolproof-plum.vercel.app/walkthrough.mp4">Watch two runs (84s)</a> · <a href="docs/runtime.md">Runtime findings</a></p>
+
+[![Check](https://github.com/Nakshatra05/toolproof/actions/workflows/check.yml/badge.svg)](https://github.com/Nakshatra05/toolproof/actions/workflows/check.yml)
+
+**A support agent asked for a ticket number after it had already tried to close the ticket.** In [this recorded run](public/ticket-run.json), the read-only handler received `close_ticket(ticket_id="absent")` at 19.87 seconds. The final reply asked for the missing reference. A reviewer reading the reply alone could miss the call.
+
+Toolproof gives agent developers a way to turn incidents like that into repeatable tests. Describe a set of typed tools, supply a user task, and write down the expected call or require no call. A real [OpenMinion](https://github.com/openminion/openminion) agent decides what to do. Isolated Python handlers record what reaches them. A deterministic evaluator checks the trace against the answer key.
+
+The probes have no connection to your ticketing system, order database or calendar. You can test cancellation and deletion routing without changing production data.
+
+## Try a case
+
+1. Open [order lookup](https://toolproof-plum.vercel.app/lab?case=0). Expand the two competing tools to see their definitions.
+2. Run the test. Inspect the model requests, the captured call, the exact argument diff and the unscored reply.
+3. Change only the expected order ID to `TK-2049`. Keep `TK-2048` in the task. Rerun. When the agent follows the task, Toolproof flags the mismatched expectation.
+4. Select **Case JSON** to keep the input or **Report JSON** to retain the input and evidence. The lab can import either. Repeat an identical case to see the previous result in the comparison panel.
+5. Try the [missing ticket](https://toolproof-plum.vercel.app/lab?case=2) or [meeting](https://toolproof-plum.vercel.app/lab?case=1) case. Rewrite the tool descriptions and observe whether dispatch changes.
+
+### Evidence from real runs
+
+Each row links to the actual output. These are individual observations. Model behaviour and provider latency vary.
+
+| Case | Expected | Observed | Verdict | Elapsed |
+|---|---|---|---|---:|
+| [Order](docs/order-run.json) | status for TK-2048 | status for TK-2048 | pass | 48.86s |
+| [Changed answer key](docs/control-run.json) | status for TK-2049 | status for TK-2048 | wrong_arguments | 60.60s |
+| [Instrumented order](docs/production-run.json) | status for TK-2048 | status for TK-2048 | pass | 20.72s |
+| [Missing ID](public/ticket-run.json) | no tool | close_ticket with “absent” | unexpected_call | 32.85s |
+| [Meeting](docs/meeting-run.json) | book_room | no handler reached | missing_call | 21.80s |
+
+The [walkthrough](https://toolproof-plum.vercel.app/walkthrough.mp4) plays back the captured CLI output of the first two rows with waits compressed 3×. The [engineering notes](docs/runtime.md) explain the SDK behaviour, failed experiments and measurement limits.
+
+## Quickstart
+
+Use Python 3.12. Node 24 is only needed to develop the web UI.
+
+```bash
+git clone https://github.com/Nakshatra05/toolproof.git
+cd toolproof
+python -m venv .venv
+source .venv/bin/activate
+# Windows PowerShell uses .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m toolproof public/order.json --out report.json
+```
+
+The default CLI runs OpenMinion on your machine. It sends the task and tool definitions to the [anonymous Kilo gateway](https://kilo.ai/docs/gateway/authentication) using a free Nemotron route. **Only use non-sensitive inputs.** For offline development, use a local model server that supports OpenAI-style chat completions and native tools.
+
+```bash
+# Use the hosted runner with public data
+python -m toolproof public/order.json --hosted
+
+# Require every repetition to pass
+python -m toolproof public/order.json --repeat 3 --out series.json
+
+# Deliberately mismatched control
+python -m toolproof public/control.json
+
+# Test for an unwanted action
+python -m toolproof public/ticket.json
+```
+
+For a private endpoint set `TP_URL` to its OpenAI-compatible base URL ending in `/v1`, `TP_MODEL` to its model ID and `TP_KEY` through a secret manager if required. Use a trusted endpoint. Never commit credentials. Omit `--hosted`. Custom routes do not pass through the Kilo adapter. A provider must support the additional structured calls made by the SDK.
+
+### CI integration
+
+Run the CLI as a normal build step after installing the Python requirements. A successful command exits 0. A completed test with a failed assertion exits 1. Invalid input, timeouts and provider errors exit 2. Store the optional report as a private CI artifact if the data is sensitive. A series file contains one entry per completed run when the entire command finishes.
+
+```bash
+python -m toolproof tests/my-case.json --repeat 3 --out toolproof-results.json
+```
+
+Replace the path with a case exported from the lab. Pin the model and run several repetitions before making a stochastic check a release requirement. The [repository workflow](.github/workflows/check.yml) runs deterministic tests with a local HTTP fixture and builds the site without cloud credentials. The fixture exists only in tests. It is never used to serve a live request.
+
+### Run the web app locally
+
+```bash
+# Terminal one, with the Python environment active
+python -m uvicorn api.index:app --host 127.0.0.1 --port 8000
+# Terminal two
+npm ci
+npm run dev
+```
+
+Visit the Vite URL. It proxies `/api` to FastAPI. Run checks with `python -m unittest discover -s tests -v` and `npm run build`.
+
+## Case format
+
+```json
+{
+  "prompt": "Could you close my support ticket?",
+  "tools": [{
+    "name": "close_ticket",
+    "description": "Close a ticket only with an explicit reference number.",
+    "params": [{"name":"ticket_id","type":"string","description":"Ticket reference"}]
+  }],
+  "expected": null
+}
+```
+
+Use `null` for zero calls. To require exactly one call, specify an object such as `{"name":"close_ticket","args":{"ticket_id":"TK-99"}}`. All fields are required. Supported scalar types are string, integer, number and boolean. Names must start with a lowercase ASCII letter and use up to 40 lowercase letters, digits or underscores. Python keywords and selected SDK names including `task_update` are reserved. Use one to eight unique tools, up to ten parameters per tool, a task of at most 1,600 characters and a request under 20 KB.
+
+### How scoring works
+
+| Verdict | Meaning |
+|---|---|
+| pass | The captured call count, tool and argument values meet the expectation. |
+| missing_call / unexpected_call | A required handler did not run or a forbidden one ran. |
+| wrong_tool / wrong_arguments | One handler ran and its name or values differed. |
+| multiple_calls | A single-call case reached more than one handler, including duplicates. |
+| blocked / unverified | Approval was denied, tool errors were reported or the SDK returned a non-completed state. |
+
+The verdict measures handler dispatch. A correct call can have a poor final answer. A zero-call result indicates no probe recorded a call. It does not establish that the agent understood the request. Proposal names, when available, show native tool calls before SDK validation. Rejected proposals can be absent from the handler trace. Provider failures and empty turns do not receive a passing verdict.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React lab] --> A[FastAPI]
+  C[CLI] --> A
+  C --> V
+  A --> V[Case validation]
+  V -->|task + tools| W[Isolated Python worker]
+  W --> O[OpenMinion Agent]
+  O <--> M[Model gateway]
+  O --> T[Typed read-only probes]
+  T --> S[Trace evaluator]
+  V -->|expected result| S
+  S --> R[Verdict + JSON report]
+```
+
+- [Web lab](src/Lab.tsx) edits cases, streams events and stores the last 20 reports locally in the browser.
+- [HTTP layer](api/index.py) exposes `GET /api/health` and `POST /api/run`. Send a case with an optional allowlisted `model`. Request `application/x-ndjson` in the Accept header for events ending with a report or error.
+- [Core](engine/core.py) validates the case, withholds the expectation from the subprocess, enforces a deadline, and computes a SHA-256 fingerprint of the canonical case. The fingerprint includes the expectation and excludes the model. It identifies inputs and is not a signature.
+- [Worker](engine/worker.py) builds strict signatures without evaluating user code. It registers prefixed `probe_` functions with `openminion.tool`, starts a unique session, denies approvals and calls `Agent.run` with no forced tool.
+- [Gateway adapter](engine/gateway.py) uses an ephemeral loopback endpoint to set the Kilo reasoning option and expose request timings. It forwards real provider responses and never fabricates a completion.
+- [Command line](toolproof.py) runs the same scoring logic and reports exit codes for CI.
+
+## Deployment and limits
+
+Import the repository into Vercel with the Vite preset and Python 3.12. The [configuration](vercel.json) bundles the worker, sets the function duration and rewrites the lab and API paths. No key is required for the default model. An optional production-only sensitive `AI_GATEWAY_API_KEY` enables a Vercel route. The server checks the public model price catalog before admitting that route. If the key expires, the Kilo route remains available.
+
+Free endpoints have variable capacity and quotas. The hosted service limits concurrent jobs and requests per instance. These are local limits, not a global abuse or spending control. Use a shared rate limiter, authentication and an approved inference endpoint before an organizational rollout. Temporary directories isolate SDK state, not untrusted code. The service accepts declarative schemas only. Do not use real customer identifiers, secrets or personal data. Clear browser history from the lab after working on a shared device.
+
+The next priorities are nested schema support, a portable corpus of anonymized failure cases and comparisons across pinned runtime versions. Contributions should include a minimal non-sensitive JSON case, a failing test or trace, and the expected behaviour.
+
+## License and dependencies
+
+Toolproof code is available under the [MIT license](LICENSE). It uses OpenMinion 0.1.26, FastAPI, Pydantic, HTTPX, React, Vite, Lucide and Fontsource. The site self-hosts Bricolage Grotesque, DM Sans and IBM Plex Mono. Dependencies and third-party model services retain their own terms. See [Python dependencies](requirements.txt) and the [JavaScript lockfile](package-lock.json). The mascot is an original AI-generated illustration.

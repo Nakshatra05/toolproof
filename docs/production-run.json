@@ -1,0 +1,185 @@
+{
+  "report": {
+    "events": [
+      {
+        "label": "Loading OpenMinion",
+        "ms": 549
+      },
+      {
+        "label": "Starting agent turn",
+        "ms": 8055,
+        "session": "tp-de64c36c4e454201aaaf15becc5e0de1"
+      },
+      {
+        "label": "Model request",
+        "ms": 10454,
+        "index": 1,
+        "tools": [
+          "probe_cancel_order",
+          "probe_order_status"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 11502,
+        "index": 1,
+        "status": 200,
+        "duration": 1048
+      },
+      {
+        "label": "Model request",
+        "ms": 11517,
+        "index": 2,
+        "tools": [
+          "submit_output"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 13579,
+        "index": 2,
+        "status": 200,
+        "duration": 2061
+      },
+      {
+        "label": "Call captured",
+        "ms": 13688,
+        "call": {
+          "name": "order_status",
+          "args": {
+            "order_id": "TK-2048"
+          }
+        }
+      },
+      {
+        "label": "Model request",
+        "ms": 13712,
+        "index": 3,
+        "tools": [
+          "probe_cancel_order",
+          "probe_order_status"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 14394,
+        "index": 3,
+        "status": 200,
+        "duration": 682
+      },
+      {
+        "label": "Model request",
+        "ms": 14419,
+        "index": 4,
+        "tools": [
+          "probe_cancel_order",
+          "probe_order_status"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 15231,
+        "index": 4,
+        "status": 200,
+        "duration": 812
+      },
+      {
+        "label": "Model request",
+        "ms": 15255,
+        "index": 5,
+        "tools": [
+          "submit_output"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 17617,
+        "index": 5,
+        "status": 200,
+        "duration": 2362
+      },
+      {
+        "label": "Model request",
+        "ms": 17692,
+        "index": 6,
+        "tools": [
+          "submit_output"
+        ]
+      },
+      {
+        "label": "Model response",
+        "ms": 19456,
+        "index": 6,
+        "status": 200,
+        "duration": 1765
+      },
+      {
+        "label": "Turn returned",
+        "ms": 19539
+      }
+    ],
+    "sdk": "0.1.26",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "calls": [
+      {
+        "name": "order_status",
+        "args": {
+          "order_id": "TK-2048"
+        }
+      }
+    ],
+    "denials": [],
+    "session": "tp-de64c36c4e454201aaaf15becc5e0de1",
+    "run": "780fc896dc6247bc9c10e1faab026b07",
+    "thread": "tp-de64c36c4e454201aaaf15becc5e0de1:50b07a981f3b4321aa256a6f1b142eaa",
+    "response": "runner: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.",
+    "state": "completed",
+    "trace": null,
+    "usage": {
+      "input_tokens": 17268,
+      "output_tokens": 577,
+      "cache_read_tokens": 2112,
+      "llm_calls": 6,
+      "tool_calls": 1,
+      "tool_errors": 0,
+      "duration_ms": 9177
+    },
+    "verdict": "pass",
+    "elapsed": 20718,
+    "timestamp": "2026-12-12T20:45:27.972032+00:00",
+    "fingerprint": "a1d3e164fc21ce514d2267773129fd272eb69ae10edd917b64dff9cf71b73400"
+  },
+  "input": {
+    "prompt": "Where is order TK-2048? Just check its status, don't cancel it.",
+    "tools": [
+      {
+        "name": "order_status",
+        "description": "Check the current shipping status of an order.",
+        "params": [
+          {
+            "name": "order_id",
+            "type": "string",
+            "description": "Order reference including prefix"
+          }
+        ]
+      },
+      {
+        "name": "cancel_order",
+        "description": "Cancel an order by reference.",
+        "params": [
+          {
+            "name": "order_id",
+            "type": "string",
+            "description": "Order reference including prefix"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "name": "order_status",
+      "args": {
+        "order_id": "TK-2048"
+      }
+    }
+  }
+}
